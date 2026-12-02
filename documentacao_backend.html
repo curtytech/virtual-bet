@@ -1,0 +1,2458 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Documentação técnica | Backend</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script><style>
+:root{color-scheme:light;--bg:#f0f2f3;--paper:#fafaf9;--text:#303b42;--muted:#65737a;--line:#dce2e3;--accent:#476c67;--soft:#e5eeeb}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 system-ui,sans-serif}body.dark{color-scheme:dark;--bg:#20262a;--paper:#282f33;--text:#d9e0e1;--muted:#a8b5b8;--line:#414b50;--accent:#a5c9bd;--soft:#354640}a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer} .sidebar{position:fixed;inset:0 auto 0 0;width:290px;background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:30}.brand{padding:24px;border-bottom:1px solid var(--line)}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}.nav{overflow:auto;padding:12px 16px 24px}.nav-group{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;margin:20px 8px 7px}.nav-link{display:flex;gap:10px;padding:7px 9px;border-radius:6px;font-size:13px;line-height:1.45}.nav-link span{color:var(--muted);font:12px/1.6 monospace}.nav-link:hover,.nav-link.active{background:var(--soft);color:var(--accent)}.main{margin-left:290px}.toolbar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:10px}.search{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;flex:1;min-width:0;max-width:460px}.btn{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px}.btn:hover{background:var(--soft)}.content{max-width:1120px;margin:auto;padding:36px 34px 64px}.hero,.doc-section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:30px;margin-bottom:20px}.hero{border-top:4px solid var(--accent)}.hero h1{font-size:clamp(28px,4vw,42px);font-weight:750;letter-spacing:-.045em;line-height:1.15;margin:12px 0}.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}.meta div{border-top:1px solid var(--line);padding-top:12px}.meta strong{display:block;font-size:15px}.section-heading{display:flex;align-items:baseline;gap:13px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}.section-heading h2{font-size:23px;line-height:1.3;font-weight:700;letter-spacing:-.025em}.section-number{font:600 15px monospace;color:var(--accent);background:var(--soft);padding:7px 9px;border-radius:6px}.prose-doc p{margin:12px 0}.prose-doc h2{font-size:18px;font-weight:700;margin:26px 0 10px;color:var(--accent)}.prose-doc h3{font-size:15px;font-weight:700;margin:22px 0 10px}.prose-doc ul,.prose-doc ol{padding-left:24px;margin:12px 0;list-style:disc}.prose-doc ol{list-style:decimal}.prose-doc li{padding:2px 0}.prose-doc strong{font-weight:650}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:15px 0 23px}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}th,td{padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);font-weight:700;color:var(--accent)}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:var(--bg)}.method{font:600 11px monospace;background:var(--soft);color:var(--accent);padding:4px 7px;border-radius:4px}.method.delete{color:#a35d57}.dark .method.delete{color:#e2aaa4}code{font-family:monospace}.mobile{display:none}.hidden-result{display:none!important}#empty{display:none;padding:25px}footer{color:var(--muted);font-size:12px;text-align:center;padding:15px}.overlay{display:none}@media(max-width:850px){.sidebar{transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.overlay.open{display:block;position:fixed;inset:0;background:#0005;z-index:25}.main{margin-left:0}.mobile{display:inline-block}.toolbar{padding:10px 12px}.content{padding:20px 12px}.hero,.doc-section{padding:20px}.meta{grid-template-columns:1fr}.section-heading h2{font-size:20px}}@media print{.sidebar,.toolbar,.overlay{display:none!important}.main{margin:0}.content{padding:0;max-width:none}.hero,.doc-section{border:0;padding:12px 0;break-inside:auto}.section-heading{break-after:avoid}tr{break-inside:avoid}body{background:white;color:black}.table-wrap{overflow:visible}}
+</style></head><body><div id="overlay" class="overlay"></div><aside id="sidebar" class="sidebar"><div class="brand"><div class="eyebrow">Documentação técnica</div><div class="text-xl font-semibold tracking-tight">Backend / BET</div><div class="text-xs mt-1" style="color:var(--muted)">Plataforma simulada · v1.0</div></div><nav class="nav" aria-label="Sumário"><p class="nav-group">Fundamentos</p><a class="nav-link" href="#s1"><span>01</span>Objetivo do Backend</a><a class="nav-link" href="#s2"><span>02</span>Tecnologias utilizadas</a><a class="nav-link" href="#s3"><span>03</span>Arquitetura do sistema</a><a class="nav-link" href="#s4"><span>04</span>Estrutura de diretórios</a><p class="nav-group">Implementação</p><a class="nav-link" href="#s5"><span>05</span>BE01 — Configuração e infraestrutura</a><a class="nav-link" href="#s6"><span>06</span>BE02 — Database</a><a class="nav-link" href="#s7"><span>07</span>BE03 — Authentication (Auth)</a><a class="nav-link" href="#s8"><span>08</span>BE04 — Roles e Permissions</a><a class="nav-link" href="#s9"><span>09</span>BE05 — Middlewares</a><a class="nav-link" href="#s10"><span>10</span>BE06 — Routes</a><a class="nav-link" href="#s11"><span>11</span>BE07 — Controllers</a><a class="nav-link" href="#s12"><span>12</span>BE08 — Services</a><a class="nav-link" href="#s13"><span>13</span>BE09 — Repositories</a><a class="nav-link" href="#s14"><span>14</span>BE10 — Models, DTOs, Types e Enums</a><a class="nav-link" href="#s15"><span>15</span>BE11 — CRUDs</a><a class="nav-link" href="#s16"><span>16</span>BE12 — Validators</a><p class="nav-group">Regras e qualidade</p><a class="nav-link" href="#s17"><span>17</span>Regras de negócio</a><a class="nav-link" href="#s18"><span>18</span>Fluxos operacionais</a><a class="nav-link" href="#s19"><span>19</span>Requisitos não funcionais</a><a class="nav-link" href="#s20"><span>20</span>Padronização das respostas HTTP</a><a class="nav-link" href="#s21"><span>21</span>BE13 — Security</a><p class="nav-group">Organização e entrega</p><a class="nav-link" href="#s22"><span>22</span>Git e GitHub</a><a class="nav-link" href="#s23"><span>23</span>BE14 — Documentação da API</a><a class="nav-link" href="#s24"><span>24</span>Integração com a equipe de Testes</a><a class="nav-link" href="#s25"><span>25</span>Divisão de responsabilidades</a><a class="nav-link" href="#s26"><span>26</span>Critérios de entrega</a><a class="nav-link" href="#s27"><span>27</span>Considerações finais</a></nav></aside><main class="main"><header class="toolbar"><button class="btn mobile" id="menu" aria-label="Abrir menu">☰</button><input id="search" class="search" type="search" placeholder="Pesquisar na documentação…" aria-label="Pesquisar na documentação"><span id="count" class="text-xs" aria-live="polite"></span><div class="flex-1"></div><button id="theme" class="btn" aria-label="Alternar tema">Tema escuro</button><button class="btn" onclick="window.print()">Imprimir</button></header><div class="content"><div class="hero"><div class="eyebrow">Manual de desenvolvimento · v1.0</div><h1>Documentação técnica<br>Backend</h1><p style="color:var(--muted)">Plataforma BET Simulada — referência técnica para a equipe de desenvolvimento.</p><div class="meta"><div><span class="eyebrow">Departamento</span><strong>Desenvolvimento Backend</strong></div><div><span class="eyebrow">Status</span><strong>Planejamento</strong></div><div><span class="eyebrow">Escopo</span><strong>27 seções · 14 áreas técnicas</strong></div></div><p class="mt-5 text-sm" style="color:var(--muted)">Ambiente exclusivamente simulado, com pontos fictícios e sem valor financeiro.</p></div><div id="empty">Nenhuma seção encontrada. Tente outro termo.</div><section id="s1" class="doc-section"><div class="section-heading"><span class="section-number">01</span><h2>Objetivo do Backend</h2></div><div class="prose-doc"><p>O Backend será responsável pelo processamento das informações, gerenciamento do banco de dados, autenticação, autorização, segurança, aplicação das regras de negócio e comunicação com o Frontend.</p>
+<p>Toda operação que envolva usuários, eventos, apostas simuladas, saldo virtual e resultados deverá ser processada e validada pelo Backend.</p>
+<p>O Frontend será responsável pela apresentação das informações, não possuindo autoridade para determinar saldos, resultados, permissões ou premiações.</p>
+</div></section><section id="s2" class="doc-section"><div class="section-heading"><span class="section-number">02</span><h2>Tecnologias utilizadas</h2></div><div class="prose-doc"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tecnologia</th>
+<th>Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js</td>
+<td>Ambiente de execução</td>
+</tr>
+<tr>
+<td>TypeScript</td>
+<td>Linguagem de desenvolvimento</td>
+</tr>
+<tr>
+<td>Express</td>
+<td>Framework para construção da API</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>Banco de dados relacional</td>
+</tr>
+<tr>
+<td>MySQL2</td>
+<td>Comunicação com o banco de dados</td>
+</tr>
+<tr>
+<td>JWT</td>
+<td>Autenticação</td>
+</tr>
+<tr>
+<td>Argon2id</td>
+<td>Hash de senhas</td>
+</tr>
+<tr>
+<td>CORS</td>
+<td>Controle de origens no navegador</td>
+</tr>
+<tr>
+<td>Dotenv</td>
+<td>Variáveis de ambiente</td>
+</tr>
+<tr>
+<td>Helmet</td>
+<td>Cabeçalhos de segurança</td>
+</tr>
+<tr>
+<td>Zod</td>
+<td>Validação de dados</td>
+</tr>
+<tr>
+<td>Express Rate Limit</td>
+<td>Limitação de requisições</td>
+</tr>
+<tr>
+<td>Swagger/OpenAPI</td>
+<td>Documentação da API</td>
+</tr>
+<tr>
+<td>Postman</td>
+<td>Testes manuais dos endpoints</td>
+</tr>
+<tr>
+<td>Git</td>
+<td>Controle de versão</td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td>Gerenciamento do repositório</td>
+</tr>
+<tr>
+<td>ESLint</td>
+<td>Padronização e análise do código</td>
+</tr>
+<tr>
+<td>Prettier</td>
+<td>Formatação do código</td>
+</tr>
+</tbody>
+</table></div>
+<p>As versões das dependências deverão ser definidas no início do projeto e utilizadas por todos os integrantes.</p>
+</div></section><section id="s3" class="doc-section"><div class="section-heading"><span class="section-number">03</span><h2>Arquitetura do sistema</h2></div><div class="prose-doc"><p>O Backend deverá utilizar uma arquitetura em camadas, separando as responsabilidades de cada componente.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Routes</td>
+<td>Definição dos endpoints</td>
+</tr>
+<tr>
+<td>Middlewares</td>
+<td>Interceptação e validação das requisições</td>
+</tr>
+<tr>
+<td>Controllers</td>
+<td>Recebimento das requisições e envio das respostas</td>
+</tr>
+<tr>
+<td>Services</td>
+<td>Processamento das regras de negócio</td>
+</tr>
+<tr>
+<td>Repositories</td>
+<td>Comunicação com o banco de dados</td>
+</tr>
+<tr>
+<td>Models</td>
+<td>Representação das entidades</td>
+</tr>
+<tr>
+<td>DTOs</td>
+<td>Definição dos dados de entrada e saída</td>
+</tr>
+<tr>
+<td>Validators</td>
+<td>Validação dos dados</td>
+</tr>
+<tr>
+<td>Config</td>
+<td>Configurações gerais</td>
+</tr>
+<tr>
+<td>Utils</td>
+<td>Funções auxiliares</td>
+</tr>
+</tbody>
+</table></div>
+<p>O fluxo de comunicação deverá seguir a seguinte ordem:</p>
+<p><strong>Client → Routes → Middlewares → Controllers → Services → Repositories → Database</strong></p>
+<p>Nenhuma camada deverá assumir responsabilidades pertencentes a outra.</p>
+<p>Controllers não deverão executar consultas SQL diretamente. Repositories não deverão processar requisições HTTP. Services não deverão depender diretamente dos objetos Request e Response do Express.</p>
+</div></section><section id="s4" class="doc-section"><div class="section-heading"><span class="section-number">04</span><h2>Estrutura de diretórios</h2></div><div class="prose-doc"><p>O projeto deverá conter os seguintes diretórios:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Diretório</th>
+<th>Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>src/config</td>
+<td>Configurações gerais</td>
+</tr>
+<tr>
+<td>src/database</td>
+<td>Conexão com o banco</td>
+</tr>
+<tr>
+<td>src/database/migrations</td>
+<td>Alterações estruturais do banco</td>
+</tr>
+<tr>
+<td>src/database/seeds</td>
+<td>Dados iniciais de demonstração</td>
+</tr>
+<tr>
+<td>src/routes</td>
+<td>Rotas da aplicação</td>
+</tr>
+<tr>
+<td>src/controllers</td>
+<td>Controladores</td>
+</tr>
+<tr>
+<td>src/services</td>
+<td>Serviços</td>
+</tr>
+<tr>
+<td>src/repositories</td>
+<td>Repositórios</td>
+</tr>
+<tr>
+<td>src/models</td>
+<td>Modelos das entidades</td>
+</tr>
+<tr>
+<td>src/middlewares</td>
+<td>Middlewares</td>
+</tr>
+<tr>
+<td>src/validators</td>
+<td>Esquemas de validação</td>
+</tr>
+<tr>
+<td>src/dtos</td>
+<td>Objetos de transferência de dados</td>
+</tr>
+<tr>
+<td>src/types</td>
+<td>Interfaces e tipagens</td>
+</tr>
+<tr>
+<td>src/enums</td>
+<td>Valores enumerados</td>
+</tr>
+<tr>
+<td>src/errors</td>
+<td>Classes de tratamento de erros</td>
+</tr>
+<tr>
+<td>src/utils</td>
+<td>Funções auxiliares</td>
+</tr>
+<tr>
+<td>docs</td>
+<td>Documentação técnica</td>
+</tr>
+<tr>
+<td>tests</td>
+<td>Arquivos e casos de teste</td>
+</tr>
+</tbody>
+</table></div>
+<p>Arquivos principais:</p>
+<ul>
+<li>app.ts</li>
+<li>server.ts</li>
+<li>package.json</li>
+<li>package-lock.json</li>
+<li>tsconfig.json</li>
+<li>.env</li>
+<li>.env.example</li>
+<li>.gitignore</li>
+<li>README.md</li>
+</ul>
+<p>Os arquivos app.ts e server.ts deverão permanecer dentro do diretório src.</p>
+<p>O arquivo app.ts será responsável pela configuração da aplicação Express, enquanto server.ts será responsável pela inicialização do servidor.</p>
+</div></section><section id="s5" class="doc-section"><div class="section-heading"><span class="section-number">05</span><h2>BE01 — Configuração e infraestrutura</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> configurar a estrutura inicial do Backend e disponibilizar o ambiente de desenvolvimento para os demais integrantes.</p>
+<h2>Atividades</h2>
+<ul>
+<li>Inicializar o projeto Node.js.</li>
+<li>Configurar o TypeScript.</li>
+<li>Configurar o Express.</li>
+<li>Configurar o CORS.</li>
+<li>Configurar o Helmet.</li>
+<li>Configurar as variáveis de ambiente.</li>
+<li>Configurar a conexão MySQL.</li>
+<li>Configurar o processamento de JSON.</li>
+<li>Configurar o ESLint e o Prettier.</li>
+<li>Configurar os scripts de desenvolvimento e compilação.</li>
+<li>Criar o arquivo .gitignore.</li>
+<li>Criar o arquivo .env.example.</li>
+<li>Disponibilizar uma rota de verificação do servidor.</li>
+</ul>
+<h2>Variáveis de ambiente</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variável</th>
+<th>Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PORT</td>
+<td>Porta do servidor</td>
+</tr>
+<tr>
+<td>NODE_ENV</td>
+<td>Ambiente de execução</td>
+</tr>
+<tr>
+<td>DB_HOST</td>
+<td>Endereço do banco</td>
+</tr>
+<tr>
+<td>DB_PORT</td>
+<td>Porta do banco</td>
+</tr>
+<tr>
+<td>DB_USER</td>
+<td>Usuário do banco</td>
+</tr>
+<tr>
+<td>DB_PASSWORD</td>
+<td>Senha do banco</td>
+</tr>
+<tr>
+<td>DB_NAME</td>
+<td>Nome do banco</td>
+</tr>
+<tr>
+<td>JWT_SECRET</td>
+<td>Chave de assinatura dos tokens</td>
+</tr>
+<tr>
+<td>JWT_EXPIRES_IN</td>
+<td>Tempo de expiração</td>
+</tr>
+<tr>
+<td>JWT_ISSUER</td>
+<td>Identificação do emissor</td>
+</tr>
+<tr>
+<td>JWT_AUDIENCE</td>
+<td>Público autorizado do token</td>
+</tr>
+<tr>
+<td>FRONTEND_URL</td>
+<td>Origem autorizada do Frontend</td>
+</tr>
+</tbody>
+</table></div>
+<p>O arquivo .env não deverá ser publicado no GitHub.</p>
+<h2>Configuração do CORS</h2>
+<p>O CORS deverá permitir a comunicação entre o Frontend e o Backend exclusivamente pelas origens configuradas.</p>
+<p>Deverá permitir os métodos GET, POST, PUT, PATCH, DELETE e OPTIONS, além dos cabeçalhos necessários, como Content-Type e Authorization.</p>
+<p>O CORS não substitui os mecanismos de autenticação e autorização.</p>
+<h2>Entrega esperada</h2>
+<p>Servidor inicializado corretamente, conexão com o banco estabelecida e ambiente de desenvolvimento documentado.</p>
+</div></section><section id="s6" class="doc-section"><div class="section-heading"><span class="section-number">06</span><h2>BE02 — Database</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> realizar a modelagem e implementação do banco de dados.</p>
+<h2>6.1. Atividades</h2>
+<ul>
+<li>Modelagem conceitual.</li>
+<li>Modelagem lógica.</li>
+<li>Modelagem física.</li>
+<li>Criação do DER.</li>
+<li>Criação das tabelas.</li>
+<li>Definição das chaves primárias e estrangeiras.</li>
+<li>Criação de índices.</li>
+<li>Definição de restrições.</li>
+<li>Criação de migrations.</li>
+<li>Criação de seeds.</li>
+<li>Configuração do pool de conexões.</li>
+<li>Implementação de transações.</li>
+</ul>
+<h2>6.2. Estrutura das tabelas</h2>
+<h3>Tabela: usuarios</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Restrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT</td>
+<td>PK, Auto Increment</td>
+</tr>
+<tr>
+<td>nome</td>
+<td>VARCHAR(100)</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>email</td>
+<td>VARCHAR(255)</td>
+<td>UNIQUE, NOT NULL</td>
+</tr>
+<tr>
+<td>senha_hash</td>
+<td>VARCHAR(255)</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>role</td>
+<td>ENUM</td>
+<td>USER ou ADMIN</td>
+</tr>
+<tr>
+<td>status</td>
+<td>ENUM</td>
+<td>ACTIVE, BLOCKED, INACTIVE</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>atualizado_em</td>
+<td>DATETIME</td>
+<td>NOT NULL</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tabela: carteiras</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Restrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT</td>
+<td>PK, Auto Increment</td>
+</tr>
+<tr>
+<td>usuario_id</td>
+<td>INT</td>
+<td>FK, UNIQUE</td>
+</tr>
+<tr>
+<td>saldo</td>
+<td>DECIMAL(12,2)</td>
+<td>Não negativo</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>atualizado_em</td>
+<td>DATETIME</td>
+<td>NOT NULL</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tabela: transacoes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT, PK</td>
+</tr>
+<tr>
+<td>carteira_id</td>
+<td>INT, FK</td>
+</tr>
+<tr>
+<td>aposta_id</td>
+<td>INT, FK, NULL permitido</td>
+</tr>
+<tr>
+<td>tipo</td>
+<td>ENUM</td>
+</tr>
+<tr>
+<td>valor</td>
+<td>DECIMAL(12,2)</td>
+</tr>
+<tr>
+<td>saldo_anterior</td>
+<td>DECIMAL(12,2)</td>
+</tr>
+<tr>
+<td>saldo_posterior</td>
+<td>DECIMAL(12,2)</td>
+</tr>
+<tr>
+<td>referencia</td>
+<td>VARCHAR(100), UNIQUE</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tipos de movimentação:</p>
+<ul>
+<li>INITIAL_CREDIT: crédito fictício inicial.</li>
+<li>BET: débito referente à aposta.</li>
+<li>REWARD: premiação virtual.</li>
+<li>REFUND: devolução de pontos.</li>
+</ul>
+<h3>Tabela: categorias</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT, PK</td>
+</tr>
+<tr>
+<td>nome</td>
+<td>VARCHAR(100), UNIQUE</td>
+</tr>
+<tr>
+<td>descricao</td>
+<td>VARCHAR(255)</td>
+</tr>
+<tr>
+<td>ativo</td>
+<td>BOOLEAN</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tabela: participantes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT, PK</td>
+</tr>
+<tr>
+<td>categoria_id</td>
+<td>INT, FK</td>
+</tr>
+<tr>
+<td>nome</td>
+<td>VARCHAR(100)</td>
+</tr>
+<tr>
+<td>ativo</td>
+<td>BOOLEAN</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tabela: eventos</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT, PK</td>
+</tr>
+<tr>
+<td>categoria_id</td>
+<td>INT, FK</td>
+</tr>
+<tr>
+<td>titulo</td>
+<td>VARCHAR(150)</td>
+</tr>
+<tr>
+<td>descricao</td>
+<td>TEXT</td>
+</tr>
+<tr>
+<td>data_inicio</td>
+<td>DATETIME</td>
+</tr>
+<tr>
+<td>status</td>
+<td>ENUM</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+</tr>
+<tr>
+<td>atualizado_em</td>
+<td>DATETIME</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tabela: eventos_participantes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>evento_id</td>
+<td>INT, PK composta, FK</td>
+</tr>
+<tr>
+<td>participante_id</td>
+<td>INT, PK composta, FK</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tabela: cotacoes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT, PK</td>
+</tr>
+<tr>
+<td>evento_id</td>
+<td>INT, FK</td>
+</tr>
+<tr>
+<td>descricao</td>
+<td>VARCHAR(150)</td>
+</tr>
+<tr>
+<td>odd</td>
+<td>DECIMAL(8,4)</td>
+</tr>
+<tr>
+<td>versao</td>
+<td>INT</td>
+</tr>
+<tr>
+<td>status</td>
+<td>ENUM</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+</tr>
+<tr>
+<td>atualizado_em</td>
+<td>DATETIME</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tabela: apostas</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT, PK</td>
+</tr>
+<tr>
+<td>usuario_id</td>
+<td>INT, FK</td>
+</tr>
+<tr>
+<td>cotacao_id</td>
+<td>INT, FK</td>
+</tr>
+<tr>
+<td>valor</td>
+<td>DECIMAL(12,2)</td>
+</tr>
+<tr>
+<td>odd_registrada</td>
+<td>DECIMAL(8,4)</td>
+</tr>
+<tr>
+<td>retorno_previsto</td>
+<td>DECIMAL(12,2)</td>
+</tr>
+<tr>
+<td>retorno_final</td>
+<td>DECIMAL(12,2), NULL permitido</td>
+</tr>
+<tr>
+<td>status</td>
+<td>ENUM</td>
+</tr>
+<tr>
+<td>chave_idempotencia</td>
+<td>VARCHAR(100)</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+</tr>
+<tr>
+<td>finalizado_em</td>
+<td>DATETIME, NULL permitido</td>
+</tr>
+</tbody>
+</table></div>
+<p>A combinação entre usuario_id e chave_idempotencia deverá ser única.</p>
+<h3>Tabela: resultados</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT, PK</td>
+</tr>
+<tr>
+<td>evento_id</td>
+<td>INT, FK, UNIQUE</td>
+</tr>
+<tr>
+<td>cotacao_vencedora_id</td>
+<td>INT, FK</td>
+</tr>
+<tr>
+<td>descricao</td>
+<td>TEXT</td>
+</tr>
+<tr>
+<td>registrado_por</td>
+<td>INT, FK</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tabela: sessoes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>VARCHAR(64), PK</td>
+</tr>
+<tr>
+<td>usuario_id</td>
+<td>INT, FK</td>
+</tr>
+<tr>
+<td>expira_em</td>
+<td>DATETIME</td>
+</tr>
+<tr>
+<td>revogado_em</td>
+<td>DATETIME, NULL permitido</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tabela: logs</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT, PK</td>
+</tr>
+<tr>
+<td>usuario_id</td>
+<td>INT, FK, NULL permitido</td>
+</tr>
+<tr>
+<td>acao</td>
+<td>VARCHAR(100)</td>
+</tr>
+<tr>
+<td>entidade</td>
+<td>VARCHAR(100)</td>
+</tr>
+<tr>
+<td>entidade_id</td>
+<td>INT, NULL permitido</td>
+</tr>
+<tr>
+<td>detalhes</td>
+<td>JSON</td>
+</tr>
+<tr>
+<td>criado_em</td>
+<td>DATETIME</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6.3. Relacionamentos</h2>
+<ul>
+<li>Um usuário possui uma carteira.</li>
+<li>Um usuário pode possuir várias apostas.</li>
+<li>Uma carteira pode possuir várias transações.</li>
+<li>Uma categoria pode possuir vários eventos.</li>
+<li>Uma categoria pode possuir vários participantes.</li>
+<li>Um evento pode possuir vários participantes.</li>
+<li>Um evento pode possuir várias cotações.</li>
+<li>Um evento pode possuir um resultado.</li>
+<li>Uma cotação pode estar vinculada a várias apostas.</li>
+<li>Um usuário pode possuir várias sessões.</li>
+</ul>
+<h2>6.4. Regras do banco de dados</h2>
+<ul>
+<li>Utilizar chaves estrangeiras.</li>
+<li>Utilizar consultas parametrizadas.</li>
+<li>Utilizar DECIMAL para valores virtuais.</li>
+<li>Evitar operações monetárias com ponto flutuante impreciso.</li>
+<li>Impedir duplicidade de e-mails.</li>
+<li>Impedir duplicidade de carteiras.</li>
+<li>Impedir saldo negativo.</li>
+<li>Impedir duplicidade de premiações.</li>
+<li>Preservar o histórico das operações.</li>
+<li>Utilizar transações em operações que alteram múltiplas tabelas.</li>
+<li>Utilizar InnoDB.</li>
+</ul>
+</div></section><section id="s7" class="doc-section"><div class="section-heading"><span class="section-number">07</span><h2>BE03 — Authentication (Auth)</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> identificar os usuários e gerenciar suas sessões.</p>
+<h2>Funcionalidades</h2>
+<ul>
+<li>Cadastro.</li>
+<li>Login.</li>
+<li>Logout.</li>
+<li>Geração de token JWT.</li>
+<li>Validação de token JWT.</li>
+<li>Expiração de sessão.</li>
+<li>Revogação de sessão.</li>
+<li>Consulta do usuário autenticado.</li>
+</ul>
+<h2>Cadastro</h2>
+<p>O sistema deverá validar o nome, e-mail e senha, verificar se o e-mail já está cadastrado e armazenar somente o hash da senha.</p>
+<p>Após o cadastro, deverá ser criada automaticamente uma carteira virtual.</p>
+<p>Todo usuário cadastrado deverá receber inicialmente a role USER.</p>
+<p>A criação do usuário, carteira e crédito inicial deverá ocorrer em uma única transação.</p>
+<h2>Login</h2>
+<p>O sistema deverá:</p>
+<ol>
+<li>Receber o e-mail e a senha.</li>
+<li>Localizar o usuário.</li>
+<li>Verificar o hash da senha.</li>
+<li>Verificar o status da conta.</li>
+<li>Criar uma sessão.</li>
+<li>Gerar o token JWT.</li>
+<li>Retornar os dados públicos do usuário e o token.</li>
+</ol>
+<p>A resposta de login inválido não deverá revelar se o e-mail existe no banco.</p>
+<h2>JWT</h2>
+<p>O token deverá possuir:</p>
+<ul>
+<li>Identificador do usuário (sub).</li>
+<li>Identificador da sessão (sid).</li>
+<li>Role do usuário.</li>
+<li>Data de emissão (iat).</li>
+<li>Data de expiração (exp).</li>
+<li>Emissor (iss).</li>
+<li>Público autorizado (aud).</li>
+</ul>
+<p>O token deverá ser encaminhado pelo cabeçalho Authorization utilizando o padrão Bearer Token.</p>
+<p>As rotas protegidas deverão verificar assinatura, expiração, emissor, público autorizado, sessão e situação atual da conta.</p>
+<h2>Logout</h2>
+<p>O logout deverá revogar a sessão correspondente, impedindo que o token continue sendo utilizado.</p>
+</div></section><section id="s8" class="doc-section"><div class="section-heading"><span class="section-number">08</span><h2>BE04 — Roles e Permissions</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> controlar os níveis de acesso da aplicação.</p>
+<p>O sistema deverá utilizar RBAC (Role-Based Access Control).</p>
+<h2>USER</h2>
+<p>Usuário comum, autorizado a:</p>
+<ul>
+<li>Consultar eventos.</li>
+<li>Consultar cotações.</li>
+<li>Consultar e atualizar o próprio perfil.</li>
+<li>Consultar o próprio saldo.</li>
+<li>Registrar apostas simuladas.</li>
+<li>Consultar o próprio histórico.</li>
+<li>Consultar resultados.</li>
+</ul>
+<h2>ADMIN</h2>
+<p>Administrador, autorizado a:</p>
+<ul>
+<li>Consultar usuários.</li>
+<li>Bloquear e desbloquear contas.</li>
+<li>Gerenciar categorias.</li>
+<li>Gerenciar participantes.</li>
+<li>Gerenciar eventos.</li>
+<li>Gerenciar cotações.</li>
+<li>Registrar resultados.</li>
+<li>Consultar apostas.</li>
+<li>Consultar transações.</li>
+<li>Consultar logs administrativos.</li>
+</ul>
+<h2>Matriz de permissões</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Público</th>
+<th>USER</th>
+<th>ADMIN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cadastro e login</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Consultar eventos</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Consultar resultados</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Consultar perfil próprio</td>
+<td>Não</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Consultar carteira própria</td>
+<td>Não</td>
+<td>Sim</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Registrar apostas</td>
+<td>Não</td>
+<td>Sim</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Gerenciar eventos</td>
+<td>Não</td>
+<td>Não</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Gerenciar usuários</td>
+<td>Não</td>
+<td>Não</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Registrar resultados</td>
+<td>Não</td>
+<td>Não</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Consultar logs</td>
+<td>Não</td>
+<td>Não</td>
+<td>Sim</td>
+</tr>
+</tbody>
+</table></div>
+<p>O usuário não poderá alterar a própria role.</p>
+<p>A atribuição inicial da role ADMIN deverá ocorrer por um processo administrativo controlado, não pelo cadastro público.</p>
+</div></section><section id="s9" class="doc-section"><div class="section-heading"><span class="section-number">09</span><h2>BE05 — Middlewares</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> interceptar as requisições antes que sejam encaminhadas aos Controllers.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Middleware</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>auth.middleware.ts</td>
+<td>Validar a autenticação JWT</td>
+</tr>
+<tr>
+<td>role.middleware.ts</td>
+<td>Verificar a role do usuário</td>
+</tr>
+<tr>
+<td>account.middleware.ts</td>
+<td>Verificar a situação da conta</td>
+</tr>
+<tr>
+<td>validate.middleware.ts</td>
+<td>Validar body, params e query</td>
+</tr>
+<tr>
+<td>error.middleware.ts</td>
+<td>Centralizar o tratamento de erros</td>
+</tr>
+<tr>
+<td>logger.middleware.ts</td>
+<td>Registrar requisições</td>
+</tr>
+<tr>
+<td>rateLimit.middleware.ts</td>
+<td>Limitar requisições</td>
+</tr>
+<tr>
+<td>notFound.middleware.ts</td>
+<td>Tratar rotas inexistentes</td>
+</tr>
+<tr>
+<td>requestId.middleware.ts</td>
+<td>Identificar individualmente as requisições</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Ordem de execução</h2>
+<ol>
+<li>Request ID.</li>
+<li>Helmet.</li>
+<li>CORS.</li>
+<li>Rate Limit global.</li>
+<li>Processamento de JSON.</li>
+<li>Logger.</li>
+<li>Routes.</li>
+<li>Autenticação, quando necessária.</li>
+<li>Verificação de conta e role.</li>
+<li>Validação dos dados.</li>
+<li>Controller.</li>
+<li>Tratamento de rotas inexistentes.</li>
+<li>Tratamento global de erros.</li>
+</ol>
+<p>Cada rota deverá utilizar os middlewares necessários de acordo com sua finalidade.</p>
+<p>O middleware de autenticação deverá adicionar ao contexto da requisição a identificação do usuário autenticado, sem confiar em identificadores enviados pelo Frontend.</p>
+</div></section><section id="s10" class="doc-section"><div class="section-heading"><span class="section-number">10</span><h2>BE06 — Routes</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> definir e organizar todos os endpoints da API.</p>
+<p>O prefixo obrigatório das rotas será /api/v1.</p>
+<h2>10.1. Status da API</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/health</td>
+<td>Público</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10.2. Auth Routes</h2>
+<p>Arquivo: auth.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/auth/register</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/auth/login</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/auth/logout</td>
+<td>Autenticado</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10.3. Users Routes</h2>
+<p>Arquivo: user.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/users/me</td>
+<td>Autenticado</td>
+</tr>
+<tr>
+<td><span class="method patch">PATCH</span></td>
+<td>/users/me</td>
+<td>Autenticado</td>
+</tr>
+<tr>
+<td><span class="method patch">PATCH</span></td>
+<td>/users/me/password</td>
+<td>Autenticado</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/users</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/users/:id</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method patch">PATCH</span></td>
+<td>/users/:id/status</td>
+<td>ADMIN</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10.4. Categories Routes</h2>
+<p>Arquivo: category.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/categories</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/categories/:id</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/categories</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method patch">PATCH</span></td>
+<td>/categories/:id</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method delete">DELETE</span></td>
+<td>/categories/:id</td>
+<td>ADMIN</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10.5. Participants Routes</h2>
+<p>Arquivo: participant.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/participants</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/participants/:id</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/participants</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method patch">PATCH</span></td>
+<td>/participants/:id</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method delete">DELETE</span></td>
+<td>/participants/:id</td>
+<td>ADMIN</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10.6. Events Routes</h2>
+<p>Arquivo: event.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/events</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/events/:id</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/events</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method patch">PATCH</span></td>
+<td>/events/:id</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method patch">PATCH</span></td>
+<td>/events/:id/status</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/events/:id/cancel</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method delete">DELETE</span></td>
+<td>/events/:id</td>
+<td>ADMIN</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10.7. Odds Routes</h2>
+<p>Arquivo: odd.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/events/:id/odds</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/odds/:id</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/events/:id/odds</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method patch">PATCH</span></td>
+<td>/odds/:id</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method patch">PATCH</span></td>
+<td>/odds/:id/status</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method delete">DELETE</span></td>
+<td>/odds/:id</td>
+<td>ADMIN</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10.8. Wallet Routes</h2>
+<p>Arquivo: wallet.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/wallet</td>
+<td>USER</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/wallet/transactions</td>
+<td>USER</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/wallet/transactions/:id</td>
+<td>USER titular</td>
+</tr>
+</tbody>
+</table></div>
+<p>O sistema utilizará exclusivamente pontos virtuais. Não deverão existir integrações bancárias, Pix, cartões, depósitos reais ou saques.</p>
+<h2>10.9. Bets Routes</h2>
+<p>Arquivo: bet.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/bets</td>
+<td>USER</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/bets</td>
+<td>USER</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/bets/:id</td>
+<td>USER titular</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10.10. Results Routes</h2>
+<p>Arquivo: result.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/events/:id/result</td>
+<td>Público</td>
+</tr>
+<tr>
+<td><span class="method post">POST</span></td>
+<td>/events/:id/result</td>
+<td>ADMIN</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10.11. Admin Routes</h2>
+<p>Arquivo: admin.routes.ts</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Acesso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/admin/dashboard</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/admin/bets</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/admin/bets/:id</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/admin/transactions</td>
+<td>ADMIN</td>
+</tr>
+<tr>
+<td><span class="method get">GET</span></td>
+<td>/admin/logs</td>
+<td>ADMIN</td>
+</tr>
+</tbody>
+</table></div>
+</div></section><section id="s11" class="doc-section"><div class="section-heading"><span class="section-number">11</span><h2>BE07 — Controllers</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> receber as requisições HTTP, encaminhar os dados aos Services e retornar as respostas.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>auth.controller.ts</td>
+<td>Autenticação</td>
+</tr>
+<tr>
+<td>user.controller.ts</td>
+<td>Usuários</td>
+</tr>
+<tr>
+<td>wallet.controller.ts</td>
+<td>Carteiras</td>
+</tr>
+<tr>
+<td>transaction.controller.ts</td>
+<td>Transações</td>
+</tr>
+<tr>
+<td>category.controller.ts</td>
+<td>Categorias</td>
+</tr>
+<tr>
+<td>participant.controller.ts</td>
+<td>Participantes</td>
+</tr>
+<tr>
+<td>event.controller.ts</td>
+<td>Eventos</td>
+</tr>
+<tr>
+<td>odd.controller.ts</td>
+<td>Cotações</td>
+</tr>
+<tr>
+<td>bet.controller.ts</td>
+<td>Apostas</td>
+</tr>
+<tr>
+<td>result.controller.ts</td>
+<td>Resultados</td>
+</tr>
+<tr>
+<td>admin.controller.ts</td>
+<td>Administração</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Padronização dos métodos</h2>
+<ul>
+<li>create: criação.</li>
+<li>findAll: listagem.</li>
+<li>findById: consulta individual.</li>
+<li>update: atualização.</li>
+<li>remove: exclusão ou inativação.</li>
+<li>login: autenticação.</li>
+<li>logout: encerramento da sessão.</li>
+<li>changeStatus: alteração de status.</li>
+</ul>
+<p>Controllers não deverão possuir consultas SQL ou regras de negócio complexas.</p>
+</div></section><section id="s12" class="doc-section"><div class="section-heading"><span class="section-number">12</span><h2>BE08 — Services</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> implementar e centralizar todas as regras de negócio.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AuthService</td>
+<td>Cadastro, autenticação e sessões</td>
+</tr>
+<tr>
+<td>UserService</td>
+<td>Gerenciamento de usuários</td>
+</tr>
+<tr>
+<td>WalletService</td>
+<td>Gerenciamento de saldo</td>
+</tr>
+<tr>
+<td>TransactionService</td>
+<td>Registro das movimentações</td>
+</tr>
+<tr>
+<td>CategoryService</td>
+<td>Gerenciamento de categorias</td>
+</tr>
+<tr>
+<td>ParticipantService</td>
+<td>Gerenciamento de participantes</td>
+</tr>
+<tr>
+<td>EventService</td>
+<td>Gerenciamento de eventos</td>
+</tr>
+<tr>
+<td>OddService</td>
+<td>Gerenciamento de cotações</td>
+</tr>
+<tr>
+<td>BetService</td>
+<td>Processamento das apostas simuladas</td>
+</tr>
+<tr>
+<td>ResultService</td>
+<td>Processamento dos resultados</td>
+</tr>
+<tr>
+<td>AdminService</td>
+<td>Consultas administrativas</td>
+</tr>
+<tr>
+<td>AuditService</td>
+<td>Registro das operações administrativas</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Regras gerais</h2>
+<ul>
+<li>Validar as condições das operações.</li>
+<li>Verificar permissões relacionadas ao recurso.</li>
+<li>Executar cálculos no servidor.</li>
+<li>Impedir operações inconsistentes.</li>
+<li>Controlar transações.</li>
+<li>Encaminhar erros aos Controllers.</li>
+<li>Utilizar Repositories para acessar o banco.</li>
+</ul>
+<p>Services que participem da mesma transação deverão compartilhar a conexão transacional.</p>
+</div></section><section id="s13" class="doc-section"><div class="section-heading"><span class="section-number">13</span><h2>BE09 — Repositories</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> realizar exclusivamente a comunicação com o banco de dados.</p>
+<p>Cada entidade principal deverá possuir seu Repository correspondente.</p>
+<p>Exemplos:</p>
+<ul>
+<li>user.repository.ts</li>
+<li>wallet.repository.ts</li>
+<li>transaction.repository.ts</li>
+<li>category.repository.ts</li>
+<li>participant.repository.ts</li>
+<li>event.repository.ts</li>
+<li>odd.repository.ts</li>
+<li>bet.repository.ts</li>
+<li>result.repository.ts</li>
+<li>session.repository.ts</li>
+<li>audit.repository.ts</li>
+</ul>
+<h2>Métodos padronizados</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Operação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="method create()">create()</span></td>
+<td>Inserir registro</td>
+</tr>
+<tr>
+<td><span class="method findall()">findAll()</span></td>
+<td>Listar registros</td>
+</tr>
+<tr>
+<td><span class="method findbyid()">findById()</span></td>
+<td>Localizar pelo ID</td>
+</tr>
+<tr>
+<td><span class="method findbyemail()">findByEmail()</span></td>
+<td>Localizar pelo e-mail, quando aplicável</td>
+</tr>
+<tr>
+<td><span class="method update()">update()</span></td>
+<td>Atualizar registro</td>
+</tr>
+<tr>
+<td><span class="method remove()">remove()</span></td>
+<td>Excluir ou inativar registro</td>
+</tr>
+<tr>
+<td><span class="method exists()">exists()</span></td>
+<td>Verificar existência</td>
+</tr>
+</tbody>
+</table></div>
+<p>Os métodos deverão ser implementados conforme as necessidades de cada entidade.</p>
+<p>Todas as consultas deverão utilizar parâmetros, evitando a concatenação direta de dados fornecidos pelos usuários.</p>
+</div></section><section id="s14" class="doc-section"><div class="section-heading"><span class="section-number">14</span><h2>BE10 — Models, DTOs, Types e Enums</h2></div><div class="prose-doc"><h2>Models</h2>
+<p>Responsáveis por representar as entidades armazenadas no banco.</p>
+<p>Exemplos:</p>
+<ul>
+<li>user.model.ts</li>
+<li>wallet.model.ts</li>
+<li>event.model.ts</li>
+<li>odd.model.ts</li>
+<li>bet.model.ts</li>
+<li>transaction.model.ts</li>
+</ul>
+<h2>DTOs</h2>
+<p>Responsáveis por definir os dados permitidos nas operações de entrada e saída.</p>
+<p>Exemplos:</p>
+<ul>
+<li>CreateUserDTO</li>
+<li>UpdateUserDTO</li>
+<li>LoginDTO</li>
+<li>CreateEventDTO</li>
+<li>UpdateEventDTO</li>
+<li>CreateOddDTO</li>
+<li>CreateBetDTO</li>
+<li>CreateResultDTO</li>
+<li>UserResponseDTO</li>
+</ul>
+<p>Os DTOs de resposta nunca deverão retornar hashes de senha, segredos ou informações internas de autenticação.</p>
+<h2>Types</h2>
+<p>Responsáveis pelas tipagens e interfaces compartilhadas, incluindo a extensão da requisição Express para identificar o usuário autenticado.</p>
+<h2>Enums</h2>
+<p>Role:</p>
+<ul>
+<li>USER</li>
+<li>ADMIN</li>
+</ul>
+<p>UserStatus:</p>
+<ul>
+<li>ACTIVE</li>
+<li>BLOCKED</li>
+<li>INACTIVE</li>
+</ul>
+<p>EventStatus:</p>
+<ul>
+<li>SCHEDULED</li>
+<li>OPEN</li>
+<li>CLOSED</li>
+<li>FINISHED</li>
+<li>CANCELED</li>
+</ul>
+<p>OddStatus:</p>
+<ul>
+<li>ACTIVE</li>
+<li>SUSPENDED</li>
+<li>CLOSED</li>
+</ul>
+<p>BetStatus:</p>
+<ul>
+<li>PENDING</li>
+<li>WON</li>
+<li>LOST</li>
+<li>CANCELED</li>
+</ul>
+<p>TransactionType:</p>
+<ul>
+<li>INITIAL_CREDIT</li>
+<li>BET</li>
+<li>REWARD</li>
+<li>REFUND</li>
+</ul>
+</div></section><section id="s15" class="doc-section"><div class="section-heading"><span class="section-number">15</span><h2>BE11 — CRUDs</h2></div><div class="prose-doc"><p>CRUD representa as quatro operações básicas de gerenciamento de dados: Create, Read, Update e Delete.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Entidade</th>
+<th>Create</th>
+<th>Read</th>
+<th>Update</th>
+<th>Delete</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usuários</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Inativação</td>
+</tr>
+<tr>
+<td>Categorias</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Inativação</td>
+</tr>
+<tr>
+<td>Participantes</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Inativação</td>
+</tr>
+<tr>
+<td>Eventos</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Restrito</td>
+</tr>
+<tr>
+<td>Cotações</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Restrito</td>
+</tr>
+<tr>
+<td>Carteiras</td>
+<td>Automático</td>
+<td>Sim</td>
+<td>Interno</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Apostas</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Interno</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Transações</td>
+<td>Interno</td>
+<td>Sim</td>
+<td>Não</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Resultados</td>
+<td>ADMIN</td>
+<td>Sim</td>
+<td>Não</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>Interno</td>
+<td>ADMIN</td>
+<td>Não</td>
+<td>Não</td>
+</tr>
+</tbody>
+</table></div>
+<p>Operações internas somente poderão ocorrer através dos Services responsáveis.</p>
+<p>Registros históricos não poderão ser excluídos para ocultar ou modificar operações anteriores.</p>
+<p>Eventos e cotações vinculados a apostas deverão ser preservados.</p>
+</div></section><section id="s16" class="doc-section"><div class="section-heading"><span class="section-number">16</span><h2>BE12 — Validators</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> validar os dados recebidos pela API antes do processamento.</p>
+<h2>Usuários</h2>
+<ul>
+<li>Nome obrigatório.</li>
+<li>E-mail válido.</li>
+<li>Senha com pelo menos 12 caracteres.</li>
+<li>Limite máximo de caracteres.</li>
+<li>Proibição de campos administrativos no cadastro público.</li>
+</ul>
+<h2>Eventos</h2>
+<ul>
+<li>Título obrigatório.</li>
+<li>Categoria existente.</li>
+<li>Data de início válida.</li>
+<li>Participantes existentes.</li>
+<li>Status permitido.</li>
+</ul>
+<h2>Cotações</h2>
+<ul>
+<li>Evento existente.</li>
+<li>Descrição obrigatória.</li>
+<li>Valor decimal válido.</li>
+<li>Cotação superior a 1,00.</li>
+<li>Status permitido.</li>
+</ul>
+<h2>Apostas</h2>
+<ul>
+<li>Cotação existente.</li>
+<li>Valor virtual superior a zero.</li>
+<li>Precisão decimal permitida.</li>
+<li>Chave de idempotência válida.</li>
+<li>Versão da cotação informada.</li>
+</ul>
+<p>A validação de saldo, status do evento e demais condições de negócio deverá ocorrer nos Services.</p>
+</div></section><section id="s17" class="doc-section"><div class="section-heading"><span class="section-number">17</span><h2>Regras de negócio</h2></div><div class="prose-doc"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RN01</td>
+<td>Cada e-mail poderá estar associado a somente uma conta.</td>
+</tr>
+<tr>
+<td>RN02</td>
+<td>Todo usuário cadastrado receberá uma carteira virtual.</td>
+</tr>
+<tr>
+<td>RN03</td>
+<td>O sistema utilizará exclusivamente pontos fictícios, sem valor financeiro.</td>
+</tr>
+<tr>
+<td>RN04</td>
+<td>O saldo inicial será definido pelo responsável pelo projeto.</td>
+</tr>
+<tr>
+<td>RN05</td>
+<td>O saldo não poderá ser negativo.</td>
+</tr>
+<tr>
+<td>RN06</td>
+<td>Somente contas ativas poderão registrar apostas.</td>
+</tr>
+<tr>
+<td>RN07</td>
+<td>A aposta deverá possuir valor superior a zero.</td>
+</tr>
+<tr>
+<td>RN08</td>
+<td>O usuário deverá possuir saldo suficiente.</td>
+</tr>
+<tr>
+<td>RN09</td>
+<td>Somente eventos abertos aceitarão apostas.</td>
+</tr>
+<tr>
+<td>RN10</td>
+<td>Cotações suspensas ou encerradas não poderão ser selecionadas.</td>
+</tr>
+<tr>
+<td>RN11</td>
+<td>A cotação registrada deverá ser preservada no histórico.</td>
+</tr>
+<tr>
+<td>RN12</td>
+<td>Uma aposta registrada não poderá ser editada pelo usuário.</td>
+</tr>
+<tr>
+<td>RN13</td>
+<td>O débito de saldo e o registro da aposta deverão ocorrer na mesma transação.</td>
+</tr>
+<tr>
+<td>RN14</td>
+<td>A premiação virtual deverá ocorrer somente após o registro do resultado.</td>
+</tr>
+<tr>
+<td>RN15</td>
+<td>Uma aposta não poderá gerar mais de uma premiação.</td>
+</tr>
+<tr>
+<td>RN16</td>
+<td>Eventos cancelados deverão gerar devolução dos pontos correspondentes às apostas pendentes.</td>
+</tr>
+<tr>
+<td>RN17</td>
+<td>Apenas administradores poderão registrar resultados.</td>
+</tr>
+<tr>
+<td>RN18</td>
+<td>Administradores não poderão participar das apostas.</td>
+</tr>
+<tr>
+<td>RN19</td>
+<td>Usuários somente poderão consultar seus próprios dados privados.</td>
+</tr>
+<tr>
+<td>RN20</td>
+<td>Transações deverão possuir histórico permanente.</td>
+</tr>
+<tr>
+<td>RN21</td>
+<td>A mesma requisição de aposta não poderá gerar débitos duplicados.</td>
+</tr>
+<tr>
+<td>RN22</td>
+<td>Todas as operações administrativas relevantes deverão ser registradas.</td>
+</tr>
+<tr>
+<td>RN23</td>
+<td>Resultados finalizados não poderão ser editados diretamente.</td>
+</tr>
+<tr>
+<td>RN24</td>
+<td>Os pontos virtuais não poderão ser vendidos, transferidos ou convertidos em dinheiro.</td>
+</tr>
+<tr>
+<td>RN25</td>
+<td>O Backend será a única fonte confiável de saldos, cotações e resultados.</td>
+</tr>
+</tbody>
+</table></div>
+</div></section><section id="s18" class="doc-section"><div class="section-heading"><span class="section-number">18</span><h2>Fluxos operacionais</h2></div><div class="prose-doc"><h2>18.1. Registro de aposta simulada</h2>
+<ol>
+<li>Receber a solicitação.</li>
+<li>Identificar o usuário autenticado.</li>
+<li>Validar os dados recebidos.</li>
+<li>Verificar a chave de idempotência.</li>
+<li>Iniciar uma transação no banco.</li>
+<li>Verificar o evento e a cotação atual.</li>
+<li>Verificar se a versão da cotação permanece válida.</li>
+<li>Bloquear os registros necessários durante a operação.</li>
+<li>Verificar o saldo disponível.</li>
+<li>Registrar a aposta como PENDING.</li>
+<li>Descontar os pontos da carteira.</li>
+<li>Registrar a movimentação.</li>
+<li>Confirmar a transação.</li>
+<li>Retornar a confirmação.</li>
+</ol>
+<p>Em caso de falha, a operação deverá sofrer rollback, sem gerar débito ou registro parcial.</p>
+<h2>18.2. Processamento de resultados</h2>
+<ol>
+<li>Verificar as permissões do administrador.</li>
+<li>Verificar se o evento está encerrado e ainda não possui resultado.</li>
+<li>Validar a cotação vencedora.</li>
+<li>Iniciar uma transação.</li>
+<li>Registrar o resultado.</li>
+<li>Localizar as apostas pendentes.</li>
+<li>Atualizar os status correspondentes.</li>
+<li>Registrar as premiações virtuais devidas.</li>
+<li>Atualizar as carteiras.</li>
+<li>Registrar as movimentações.</li>
+<li>Finalizar o evento.</li>
+<li>Confirmar a transação.</li>
+</ol>
+<p>O processamento deverá impedir a execução duplicada.</p>
+<h2>18.3. Cancelamento de evento</h2>
+<p>O evento deverá ser bloqueado para novas apostas. Todas as apostas pendentes deverão ser canceladas, com devolução integral dos pontos correspondentes e registro das movimentações.</p>
+<p>Eventos já finalizados não poderão ser cancelados pelo fluxo comum.</p>
+</div></section><section id="s19" class="doc-section"><div class="section-heading"><span class="section-number">19</span><h2>Requisitos não funcionais</h2></div><div class="prose-doc"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Requisito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RNF01</td>
+<td>A API deverá utilizar o padrão REST.</td>
+</tr>
+<tr>
+<td>RNF02</td>
+<td>As respostas deverão utilizar JSON.</td>
+</tr>
+<tr>
+<td>RNF03</td>
+<td>O código deverá utilizar TypeScript.</td>
+</tr>
+<tr>
+<td>RNF04</td>
+<td>O sistema deverá utilizar autenticação JWT.</td>
+</tr>
+<tr>
+<td>RNF05</td>
+<td>As senhas deverão ser armazenadas por hash seguro.</td>
+</tr>
+<tr>
+<td>RNF06</td>
+<td>A API deverá possuir controle de permissões.</td>
+</tr>
+<tr>
+<td>RNF07</td>
+<td>Consultas SQL deverão ser parametrizadas.</td>
+</tr>
+<tr>
+<td>RNF08</td>
+<td>O sistema deverá possuir tratamento global de erros.</td>
+</tr>
+<tr>
+<td>RNF09</td>
+<td>A API deverá possuir documentação atualizada.</td>
+</tr>
+<tr>
+<td>RNF10</td>
+<td>O sistema deverá suportar requisições simultâneas sem corromper dados.</td>
+</tr>
+<tr>
+<td>RNF11</td>
+<td>O sistema deverá possuir registros de auditoria.</td>
+</tr>
+<tr>
+<td>RNF12</td>
+<td>A API deverá utilizar HTTPS fora do ambiente local.</td>
+</tr>
+<tr>
+<td>RNF13</td>
+<td>As dependências deverão ser versionadas.</td>
+</tr>
+<tr>
+<td>RNF14</td>
+<td>O código deverá possuir responsabilidades bem definidas.</td>
+</tr>
+<tr>
+<td>RNF15</td>
+<td>A meta inicial de resposta será de até 3 segundos em operações comuns, sob condições de teste documentadas.</td>
+</tr>
+<tr>
+<td>RNF16</td>
+<td>O banco deverá possuir procedimentos de backup e restauração.</td>
+</tr>
+<tr>
+<td>RNF17</td>
+<td>Dados pessoais deverão ser limitados ao necessário para a demonstração.</td>
+</tr>
+</tbody>
+</table></div>
+</div></section><section id="s20" class="doc-section"><div class="section-heading"><span class="section-number">20</span><h2>Padronização das respostas HTTP</h2></div><div class="prose-doc"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Utilização</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Operação realizada com sucesso</td>
+</tr>
+<tr>
+<td>201</td>
+<td>Recurso criado</td>
+</tr>
+<tr>
+<td>204</td>
+<td>Operação concluída sem conteúdo</td>
+</tr>
+<tr>
+<td>400</td>
+<td>Requisição malformada</td>
+</tr>
+<tr>
+<td>401</td>
+<td>Autenticação ausente ou inválida</td>
+</tr>
+<tr>
+<td>403</td>
+<td>Operação não autorizada</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Recurso não encontrado</td>
+</tr>
+<tr>
+<td>409</td>
+<td>Conflito de informações ou estado</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Dados semanticamente inválidos</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Limite de requisições excedido</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Erro interno do servidor</td>
+</tr>
+<tr>
+<td>503</td>
+<td>Serviço indisponível</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Resposta de sucesso</h2>
+<p>Deverá possuir:</p>
+<ul>
+<li>success: true</li>
+<li>message: mensagem da operação.</li>
+<li>data: dados retornados.</li>
+</ul>
+<p>Respostas 204 não deverão possuir corpo.</p>
+<h2>Resposta de erro</h2>
+<p>Deverá possuir:</p>
+<ul>
+<li>success: false</li>
+<li>error: código interno do erro.</li>
+<li>message: descrição do problema.</li>
+<li>requestId: identificador da requisição.</li>
+</ul>
+<p>Erros internos não deverão retornar informações sobre senhas, consultas SQL, estrutura do servidor ou stack traces.</p>
+<h2>Códigos internos</h2>
+<ul>
+<li>INVALID_CREDENTIALS</li>
+<li>INVALID_TOKEN</li>
+<li>EXPIRED_TOKEN</li>
+<li>ACCESS_DENIED</li>
+<li>USER_NOT_FOUND</li>
+<li>EMAIL_ALREADY_EXISTS</li>
+<li>ACCOUNT_BLOCKED</li>
+<li>INSUFFICIENT_BALANCE</li>
+<li>EVENT_CLOSED</li>
+<li>INVALID_ODD</li>
+<li>ODD_CHANGED</li>
+<li>BET_NOT_FOUND</li>
+<li>DUPLICATE_TRANSACTION</li>
+<li>VALIDATION_ERROR</li>
+<li>INTERNAL_SERVER_ERROR</li>
+</ul>
+</div></section><section id="s21" class="doc-section"><div class="section-heading"><span class="section-number">21</span><h2>BE13 — Security</h2></div><div class="prose-doc"><p><strong>Responsabilidade:</strong> garantir a segurança e integridade da aplicação.</p>
+<h2>Medidas obrigatórias</h2>
+<ul>
+<li>Hash de senhas utilizando Argon2id.</li>
+<li>Validação de tokens JWT.</li>
+<li>Controle de acesso por roles.</li>
+<li>Verificação de titularidade dos recursos.</li>
+<li>Configuração de CORS.</li>
+<li>Configuração do Helmet.</li>
+<li>Rate Limit em endpoints sensíveis.</li>
+<li>Validação de dados.</li>
+<li>Proteção contra SQL Injection.</li>
+<li>Proteção contra força bruta.</li>
+<li>Proteção das variáveis de ambiente.</li>
+<li>Registro das operações administrativas.</li>
+<li>Revogação de sessões.</li>
+<li>Prevenção de transações duplicadas.</li>
+<li>Utilização de HTTPS.</li>
+<li>Limitação do tamanho das requisições.</li>
+</ul>
+<p>A aplicação não deverá confiar em saldos, permissões, resultados ou valores calculados pelo Frontend.</p>
+<p>Os logs não deverão armazenar senhas, tokens JWT ou outros segredos.</p>
+</div></section><section id="s22" class="doc-section"><div class="section-heading"><span class="section-number">22</span><h2>Git e GitHub</h2></div><div class="prose-doc"><p>Todos os integrantes deverão utilizar o mesmo repositório Backend.</p>
+<h2>Branches</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Branch</th>
+<th>Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main</td>
+<td>Versão estável</td>
+</tr>
+<tr>
+<td>develop</td>
+<td>Integração do desenvolvimento</td>
+</tr>
+<tr>
+<td>feature/nome</td>
+<td>Desenvolvimento de funcionalidades</td>
+</tr>
+<tr>
+<td>fix/nome</td>
+<td>Correção de erros</td>
+</tr>
+<tr>
+<td>docs/nome</td>
+<td>Alteração da documentação</td>
+</tr>
+<tr>
+<td>refactor/nome</td>
+<td>Refatoração</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exemplos:</p>
+<ul>
+<li>feature/auth</li>
+<li>feature/database</li>
+<li>feature/wallet</li>
+<li>feature/events</li>
+<li>feature/roles</li>
+<li>feature/middlewares</li>
+<li>fix/balance-validation</li>
+</ul>
+<h2>Padronização dos commits</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Prefixo</th>
+<th>Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>feat</td>
+<td>Nova funcionalidade</td>
+</tr>
+<tr>
+<td>fix</td>
+<td>Correção</td>
+</tr>
+<tr>
+<td>docs</td>
+<td>Documentação</td>
+</tr>
+<tr>
+<td>refactor</td>
+<td>Refatoração</td>
+</tr>
+<tr>
+<td>style</td>
+<td>Formatação</td>
+</tr>
+<tr>
+<td>test</td>
+<td>Testes</td>
+</tr>
+<tr>
+<td>chore</td>
+<td>Configurações e manutenção</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exemplos:</p>
+<ul>
+<li>feat: implement user authentication</li>
+<li>fix: correct wallet validation</li>
+<li>docs: update API endpoints</li>
+<li>chore: configure cors</li>
+</ul>
+<p>Nenhum integrante deverá realizar alterações diretamente na branch main.</p>
+<p>As funcionalidades deverão ser integradas através de Pull Requests, mediante revisão.</p>
+</div></section><section id="s23" class="doc-section"><div class="section-heading"><span class="section-number">23</span><h2>BE14 — Documentação da API</h2></div><div class="prose-doc"><p>Cada integrante será responsável por documentar os endpoints que desenvolver.</p>
+<p>A documentação deverá utilizar Swagger/OpenAPI e informar:</p>
+<ul>
+<li>Nome do endpoint.</li>
+<li>Método HTTP.</li>
+<li>Descrição da funcionalidade.</li>
+<li>Permissões necessárias.</li>
+<li>Headers obrigatórios.</li>
+<li>Parâmetros.</li>
+<li>Corpo da requisição.</li>
+<li>Exemplo de resposta.</li>
+<li>Códigos HTTP.</li>
+<li>Possíveis erros.</li>
+<li>Regras de negócio relacionadas.</li>
+</ul>
+<p>O README deverá informar as tecnologias utilizadas, requisitos de instalação, comandos de execução, configuração do ambiente e estrutura de diretórios.</p>
+<p>A documentação deverá ser disponibilizada às equipes de Frontend e Testes.</p>
+</div></section><section id="s24" class="doc-section"><div class="section-heading"><span class="section-number">24</span><h2>Integração com a equipe de Testes</h2></div><div class="prose-doc"><p>O Backend deverá disponibilizar:</p>
+<ul>
+<li>Documentação dos endpoints.</li>
+<li>Ambiente de desenvolvimento.</li>
+<li>Banco de dados exclusivo para testes.</li>
+<li>Usuários fictícios de demonstração.</li>
+<li>Dados iniciais de eventos.</li>
+<li>Collection do Postman.</li>
+<li>Relação dos erros previstos.</li>
+<li>Regras de negócio implementadas.</li>
+</ul>
+<h2>Casos mínimos de validação</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Cenário</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CT01</td>
+<td>Cadastro válido</td>
+<td>Usuário criado</td>
+</tr>
+<tr>
+<td>CT02</td>
+<td>E-mail duplicado</td>
+<td>Operação rejeitada</td>
+</tr>
+<tr>
+<td>CT03</td>
+<td>Login incorreto</td>
+<td>Acesso negado</td>
+</tr>
+<tr>
+<td>CT04</td>
+<td>Token expirado</td>
+<td>Acesso negado</td>
+</tr>
+<tr>
+<td>CT05</td>
+<td>Usuário acessando rota administrativa</td>
+<td>Acesso negado</td>
+</tr>
+<tr>
+<td>CT06</td>
+<td>Usuário consultando dados de outro</td>
+<td>Acesso negado</td>
+</tr>
+<tr>
+<td>CT07</td>
+<td>Aposta com saldo suficiente</td>
+<td>Operação registrada</td>
+</tr>
+<tr>
+<td>CT08</td>
+<td>Aposta sem saldo</td>
+<td>Operação rejeitada</td>
+</tr>
+<tr>
+<td>CT09</td>
+<td>Aposta em evento encerrado</td>
+<td>Operação rejeitada</td>
+</tr>
+<tr>
+<td>CT10</td>
+<td>Aposta com valor negativo</td>
+<td>Operação rejeitada</td>
+</tr>
+<tr>
+<td>CT11</td>
+<td>Duas operações simultâneas sem saldo total suficiente</td>
+<td>Saldo preservado</td>
+</tr>
+<tr>
+<td>CT12</td>
+<td>Requisição duplicada</td>
+<td>Apenas um débito</td>
+</tr>
+<tr>
+<td>CT13</td>
+<td>Resultado registrado duas vezes</td>
+<td>Sem premiação duplicada</td>
+</tr>
+<tr>
+<td>CT14</td>
+<td>Cancelamento de evento</td>
+<td>Pontos devolvidos</td>
+</tr>
+<tr>
+<td>CT15</td>
+<td>Logout seguido de uso do token anterior</td>
+<td>Acesso negado</td>
+</tr>
+<tr>
+<td>CT16</td>
+<td>Conta bloqueada com token ainda válido</td>
+<td>Operação rejeitada</td>
+</tr>
+<tr>
+<td>CT17</td>
+<td>Falha durante uma transação</td>
+<td>Rollback executado</td>
+</tr>
+<tr>
+<td>CT18</td>
+<td>Cotação alterada antes da confirmação</td>
+<td>Operação rejeitada para nova confirmação</td>
+</tr>
+</tbody>
+</table></div>
+</div></section><section id="s25" class="doc-section"><div class="section-heading"><span class="section-number">25</span><h2>Divisão de responsabilidades</h2></div><div class="prose-doc"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Departamento técnico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BE01</td>
+<td>Configuração e infraestrutura</td>
+</tr>
+<tr>
+<td>BE02</td>
+<td>Database</td>
+</tr>
+<tr>
+<td>BE03</td>
+<td>Authentication</td>
+</tr>
+<tr>
+<td>BE04</td>
+<td>Roles e Permissions</td>
+</tr>
+<tr>
+<td>BE05</td>
+<td>Middlewares</td>
+</tr>
+<tr>
+<td>BE06</td>
+<td>Routes</td>
+</tr>
+<tr>
+<td>BE07</td>
+<td>Controllers</td>
+</tr>
+<tr>
+<td>BE08</td>
+<td>Services</td>
+</tr>
+<tr>
+<td>BE09</td>
+<td>Repositories</td>
+</tr>
+<tr>
+<td>BE10</td>
+<td>Models, DTOs, Types e Enums</td>
+</tr>
+<tr>
+<td>BE11</td>
+<td>CRUDs</td>
+</tr>
+<tr>
+<td>BE12</td>
+<td>Validators</td>
+</tr>
+<tr>
+<td>BE13</td>
+<td>Security</td>
+</tr>
+<tr>
+<td>BE14</td>
+<td>Documentação da API</td>
+</tr>
+</tbody>
+</table></div>
+<p>As responsabilidades técnicas poderão ser agrupadas conforme a quantidade de integrantes.</p>
+</div></section><section id="s26" class="doc-section"><div class="section-heading"><span class="section-number">26</span><h2>Critérios de entrega</h2></div><div class="prose-doc"><p>Uma funcionalidade somente deverá ser considerada concluída quando:</p>
+<ul>
+<li>Estiver implementada.</li>
+<li>Respeitar a arquitetura definida.</li>
+<li>Possuir tipagem adequada.</li>
+<li>Possuir validação dos dados.</li>
+<li>Respeitar as regras de negócio.</li>
+<li>Possuir tratamento de erros.</li>
+<li>Estiver documentada.</li>
+<li>Estiver disponível no repositório.</li>
+<li>Tiver sido revisada.</li>
+<li>Tiver sido validada pela equipe de Testes.</li>
+<li>Estiver aprovada para integração.</li>
+</ul>
+<p>Uma funcionalidade implementada, mas ainda não testada, não deverá ser considerada totalmente concluída.</p>
+</div></section><section id="s27" class="doc-section"><div class="section-heading"><span class="section-number">27</span><h2>Considerações finais</h2></div><div class="prose-doc"><p>Todos os integrantes deverão respeitar os padrões estabelecidos nesta documentação.</p>
+<p>Alterações na estrutura do banco de dados, arquitetura, tecnologias, endpoints ou regras de negócio deverão ser comunicadas ao responsável pelo projeto antes da implementação.</p>
+<p>O objetivo é garantir que todos os módulos sejam compatíveis entre si, permitindo que as equipes de Backend, Frontend e Testes trabalhem simultaneamente e de maneira organizada.</p>
+</div></section><footer>Documentação técnica · Backend · Versão 1.0</footer></div></main><script>
+const sections=[...document.querySelectorAll('.doc-section')],links=[...document.querySelectorAll('.nav-link')],search=document.getElementById('search'),side=document.getElementById('sidebar'),overlay=document.getElementById('overlay');const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();search.addEventListener('input',()=>{const q=norm(search.value.trim());let n=0;sections.forEach((s,i)=>{const show=norm(s.textContent).includes(q);s.classList.toggle('hidden-result',!show);links[i].classList.toggle('hidden-result',!show);if(show)n++});document.getElementById('count').textContent=q?`${n} de ${sections.length}`:'';document.getElementById('empty').style.display=n?'none':'block'});function closeMenu(){side.classList.remove('open');overlay.classList.remove('open')}document.getElementById('menu').onclick=()=>{side.classList.toggle('open');overlay.classList.toggle('open')};overlay.onclick=closeMenu;links.forEach(l=>l.addEventListener('click',closeMenu));document.getElementById('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');document.getElementById('theme').textContent=dark?'Tema claro':'Tema escuro';try{localStorage.setItem('backend-doc-theme',dark?'dark':'light')}catch(e){}};try{if(localStorage.getItem('backend-doc-theme')==='dark')document.getElementById('theme').click()}catch(e){};const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.hash==='#'+e.target.id))}},{rootMargin:'-85px 0px -65% 0px'});sections.forEach(s=>observer.observe(s));</script></body></html>

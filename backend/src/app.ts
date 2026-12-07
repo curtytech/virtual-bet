@@ -24,7 +24,7 @@ app.use(
   })
 );
 app.use(globalRateLimit);
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '10kb' }));
 app.use(loggerMiddleware);
 
 // Documentação Swagger/OpenAPI (BE14)

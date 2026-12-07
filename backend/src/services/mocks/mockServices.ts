@@ -433,7 +433,7 @@ export const mockOddService: IOddService = {
       id: odds.length + 1,
       eventoId: eventId,
       descricao: data.descricao,
-      odd: data.odd,
+      odd: Number(data.odd),
       versao: 1,
       status: data.status ?? OddStatus.ACTIVE,
       criadoEm: now(),
@@ -446,7 +446,7 @@ export const mockOddService: IOddService = {
     const item = await this.findById(id);
     if (data.descricao !== undefined) item.descricao = data.descricao;
     if (data.odd !== undefined) {
-      item.odd = data.odd;
+      item.odd = Number(data.odd);
       item.versao += 1;
     }
     item.atualizadoEm = now();
@@ -477,36 +477,43 @@ export const mockWalletService: IWalletService = {
   },
   async findTransactionById(userId: number, transactionId: number) {
     const wallet = await this.findByUserId(userId);
-    const tx = transactions.find((t) => t.id === transactionId);
+    const tx = transactions.find(
+      (t) => t.id === transactionId && t.carteiraId === wallet.id
+    );
     if (!tx) throw new AppError('Transação não encontrada.', 404, 'NOT_FOUND');
-    if (tx.carteiraId !== wallet.id) {
-      throw new AppError('Acesso negado à transação.', 403, 'ACCESS_DENIED');
-    }
     return tx;
   },
 };
 
 export const mockBetService: IBetService = {
   async create(userId: number, data: CreateBetDTO) {
+    const valorNum = Number(data.valor);
+
     const existing = bets.find(
       (b) =>
         b.usuarioId === userId &&
-        b.chaveIdempotencia === data.chaveIdempotencia
+        b.chaveIdempotencia === data.chave_idempotencia
     );
     if (existing) {
+      if (
+        existing.cotacaoId === data.cotacao_id &&
+        existing.valor === valorNum
+      ) {
+        return existing;
+      }
       throw new AppError(
-        'Requisição de aposta duplicada.',
+        'Chave de idempotência já utilizada com payload diferente.',
         409,
         'DUPLICATE_TRANSACTION'
       );
     }
 
-    const odd = odds.find((o) => o.id === data.cotacaoId);
+    const odd = odds.find((o) => o.id === data.cotacao_id);
     if (!odd || odd.status !== OddStatus.ACTIVE) {
-      throw new AppError('Cotação inválida ou indisponível.', 422, 'INVALID_ODD');
+      throw new AppError('Cotação inválida ou indisponível.', 409, 'INVALID_ODD');
     }
 
-    if (odd.versao !== data.versaoCotacao) {
+    if (odd.versao !== data.versao) {
       throw new AppError(
         'A cotação foi alterada. Confirme o novo valor.',
         409,
@@ -516,11 +523,11 @@ export const mockBetService: IBetService = {
 
     const event = events.find((e) => e.id === odd.eventoId);
     if (!event || event.status !== EventStatus.OPEN) {
-      throw new AppError('Evento não está aberto para apostas.', 422, 'EVENT_CLOSED');
+      throw new AppError('Evento não está aberto para apostas.', 409, 'EVENT_CLOSED');
     }
 
     const wallet = await mockWalletService.findByUserId(userId);
-    if (wallet.saldo < data.valor) {
+    if (wallet.saldo < valorNum) {
       throw new AppError(
         'Saldo virtual insuficiente.',
         422,
@@ -529,7 +536,7 @@ export const mockBetService: IBetService = {
     }
 
     const saldoAnterior = wallet.saldo;
-    const saldoPosterior = Number((saldoAnterior - data.valor).toFixed(2));
+    const saldoPosterior = Number((saldoAnterior - valorNum).toFixed(2));
     wallet.saldo = saldoPosterior;
     wallet.atualizadoEm = now();
 
@@ -537,12 +544,12 @@ export const mockBetService: IBetService = {
       id: bets.length + 1,
       usuarioId: userId,
       cotacaoId: odd.id,
-      valor: data.valor,
+      valor: valorNum,
       oddRegistrada: odd.odd,
-      retornoPrevisto: Number((data.valor * odd.odd).toFixed(2)),
+      retornoPrevisto: Number((valorNum * odd.odd).toFixed(2)),
       retornoFinal: null,
       status: BetStatus.PENDING,
-      chaveIdempotencia: data.chaveIdempotencia,
+      chaveIdempotencia: data.chave_idempotencia,
       criadoEm: now(),
       finalizadoEm: null,
     };
@@ -553,10 +560,10 @@ export const mockBetService: IBetService = {
       carteiraId: wallet.id,
       apostaId: bet.id,
       tipo: TransactionType.BET,
-      valor: data.valor,
+      valor: valorNum,
       saldoAnterior,
       saldoPosterior,
-      referencia: `BET-${bet.id}-${data.chaveIdempotencia}`,
+      referencia: `BET-${bet.id}-${data.chave_idempotencia}`,
       criadoEm: now(),
     });
 
@@ -568,11 +575,8 @@ export const mockBetService: IBetService = {
   },
 
   async findByIdForUser(userId: number, betId: number) {
-    const bet = bets.find((b) => b.id === betId);
+    const bet = bets.find((b) => b.id === betId && b.usuarioId === userId);
     if (!bet) throw new AppError('Aposta não encontrada.', 404, 'BET_NOT_FOUND');
-    if (bet.usuarioId !== userId) {
-      throw new AppError('Acesso negado à aposta.', 403, 'ACCESS_DENIED');
-    }
     return bet;
   },
 };

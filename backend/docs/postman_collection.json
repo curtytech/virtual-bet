@@ -185,13 +185,13 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": 50,\n  \"versaoCotacao\": 1,\n  \"chaveIdempotencia\": \"postman-bet-001\"\n}"
+              "raw": "{\n  \"cotacao_id\": 1,\n  \"valor\": \"50.00\",\n  \"versao\": 1,\n  \"chave_idempotencia\": \"postman-bet-001\"\n}"
             },
             "url": "{{baseUrl}}/bets"
           }
         },
         {
-          "name": "CT12 - Requisição duplicada (POST /bets -> 409)",
+          "name": "CT12 - Requisição duplicada mesmo payload (POST /bets -> 201 aposta original)",
           "request": {
             "method": "POST",
             "header": [
@@ -200,7 +200,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": 50,\n  \"versaoCotacao\": 1,\n  \"chaveIdempotencia\": \"postman-bet-001\"\n}"
+              "raw": "{\n  \"cotacao_id\": 1,\n  \"valor\": \"50.00\",\n  \"versao\": 1,\n  \"chave_idempotencia\": \"postman-bet-001\"\n}"
             },
             "url": "{{baseUrl}}/bets"
           }
@@ -215,7 +215,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": 999999,\n  \"versaoCotacao\": 1,\n  \"chaveIdempotencia\": \"postman-bet-no-balance\"\n}"
+              "raw": "{\n  \"cotacao_id\": 1,\n  \"valor\": \"999999.00\",\n  \"versao\": 1,\n  \"chave_idempotencia\": \"postman-bet-no-balance\"\n}"
             },
             "url": "{{baseUrl}}/bets"
           }
@@ -230,7 +230,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": -10,\n  \"versaoCotacao\": 1,\n  \"chaveIdempotencia\": \"postman-bet-neg\"\n}"
+              "raw": "{\n  \"cotacao_id\": 1,\n  \"valor\": \"-10.00\",\n  \"versao\": 1,\n  \"chave_idempotencia\": \"postman-bet-neg\"\n}"
             },
             "url": "{{baseUrl}}/bets"
           }
@@ -245,7 +245,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": 10,\n  \"versaoCotacao\": 99,\n  \"chaveIdempotencia\": \"postman-bet-odd-changed\"\n}"
+              "raw": "{\n  \"cotacao_id\": 1,\n  \"valor\": \"10.00\",\n  \"versao\": 99,\n  \"chave_idempotencia\": \"postman-bet-odd-changed\"\n}"
             },
             "url": "{{baseUrl}}/bets"
           }

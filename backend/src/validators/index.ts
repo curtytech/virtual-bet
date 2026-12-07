@@ -5,6 +5,13 @@ export const idParamSchema = z.object({
   id: z.coerce.number().int().positive('ID deve ser um inteiro positivo.'),
 });
 
+export const paginationQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100, 'Limite máximo de 100 itens.').default(20),
+  })
+  .strict();
+
 // Auth & Users
 export const registerSchema = z
   .object({
@@ -97,9 +104,10 @@ export const createOddSchema = z
   .object({
     descricao: z.string().trim().min(2).max(150),
     odd: z
-      .number()
-      .gt(1, 'A cotação deve ser superior a 1.00.')
-      .refine((v) => Number(v.toFixed(4)) === v, 'Máximo de 4 casas decimais.'),
+      .string()
+      .trim()
+      .regex(/^\d+(\.\d{1,4})?$/, 'Cotação deve ser decimal com até 4 casas (ex: "2.10").')
+      .refine((v) => Number(v) > 1, 'A cotação deve ser superior a 1.00.'),
     status: z.nativeEnum(OddStatus).optional(),
   })
   .strict();
@@ -115,13 +123,14 @@ export const updateOddStatusSchema = z
 // Bets
 export const createBetSchema = z
   .object({
-    cotacaoId: z.number().int().positive(),
+    cotacao_id: z.number().int().positive(),
     valor: z
-      .number()
-      .positive('O valor da aposta deve ser superior a zero.')
-      .refine((v) => Number(v.toFixed(2)) === v, 'Máximo de 2 casas decimais.'),
-    versaoCotacao: z.number().int().positive(),
-    chaveIdempotencia: z.string().trim().min(8).max(100),
+      .string()
+      .trim()
+      .regex(/^\d+(\.\d{1,2})?$/, 'Valor deve ser decimal com até 2 casas (ex: "50.00").')
+      .refine((v) => Number(v) > 0, 'O valor da aposta deve ser superior a zero.'),
+    versao: z.number().int().min(1),
+    chave_idempotencia: z.string().trim().min(8).max(100),
   })
   .strict();
 

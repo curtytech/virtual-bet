@@ -3,6 +3,7 @@ import { betController } from '../controllers/bet.controller';
 import { Role } from '../enums';
 import { accountMiddleware } from '../middlewares/account.middleware';
 import { authMiddleware } from '../middlewares/auth.middleware';
+import { betRateLimit } from '../middlewares/rateLimit.middleware';
 import { roleMiddleware } from '../middlewares/role.middleware';
 import { validateMiddleware } from '../middlewares/validate.middleware';
 import { createBetSchema, idParamSchema } from '../validators';
@@ -13,6 +14,7 @@ betRoutes.use(authMiddleware, accountMiddleware, roleMiddleware(Role.USER));
 
 betRoutes.post(
   '/',
+  betRateLimit,
   validateMiddleware({ body: createBetSchema }),
   betController.create
 );

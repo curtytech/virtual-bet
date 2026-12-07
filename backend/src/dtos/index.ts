@@ -127,13 +127,13 @@ export interface EventResponseDTO {
 // Odds
 export interface CreateOddDTO {
   descricao: string;
-  odd: number;
+  odd: string;
   status?: OddStatus;
 }
 
 export interface UpdateOddDTO {
   descricao?: string;
-  odd?: number;
+  odd?: string;
 }
 
 export interface UpdateOddStatusDTO {
@@ -174,10 +174,15 @@ export interface TransactionResponseDTO {
 
 // Bets
 export interface CreateBetDTO {
-  cotacaoId: number;
-  valor: number;
-  versaoCotacao: number;
-  chaveIdempotencia: string;
+  cotacao_id: number;
+  valor: string;
+  versao: number;
+  chave_idempotencia: string;
+}
+
+export interface PaginationQueryDTO {
+  page?: number;
+  limit?: number;
 }
 
 export interface BetResponseDTO {

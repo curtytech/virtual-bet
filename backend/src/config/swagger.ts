@@ -399,7 +399,7 @@ export const swaggerSpec = {
                 required: ['descricao', 'odd'],
                 properties: {
                   descricao: { type: 'string', example: 'Vitória Time Beta' },
-                  odd: { type: 'number', example: 2.75 },
+                  odd: { type: 'string', example: '2.75' },
                   status: { type: 'string', enum: ['ACTIVE', 'SUSPENDED', 'CLOSED'], example: 'ACTIVE' },
                 },
               },
@@ -476,12 +476,12 @@ export const swaggerSpec = {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['cotacaoId', 'valor', 'versaoCotacao', 'chaveIdempotencia'],
+                required: ['cotacao_id', 'valor', 'versao', 'chave_idempotencia'],
                 properties: {
-                  cotacaoId: { type: 'integer', example: 1 },
-                  valor: { type: 'number', example: 50 },
-                  versaoCotacao: { type: 'integer', example: 1 },
-                  chaveIdempotencia: { type: 'string', example: 'bet-req-0001' },
+                  cotacao_id: { type: 'integer', example: 1 },
+                  valor: { type: 'string', example: '50.00' },
+                  versao: { type: 'integer', example: 1 },
+                  chave_idempotencia: { type: 'string', example: 'bet-req-0001' },
                 },
               },
             },

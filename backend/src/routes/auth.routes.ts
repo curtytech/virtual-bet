@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authController } from '../controllers/auth.controller';
 import { authMiddleware } from '../middlewares/auth.middleware';
+import { loginRateLimit } from '../middlewares/rateLimit.middleware';
 import { validateMiddleware } from '../middlewares/validate.middleware';
 import { loginSchema, registerSchema } from '../validators';
 
@@ -14,6 +15,7 @@ authRoutes.post(
 
 authRoutes.post(
   '/login',
+  loginRateLimit,
   validateMiddleware({ body: loginSchema }),
   authController.login
 );

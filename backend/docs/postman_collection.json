@@ -1,0 +1,292 @@
+{
+  "info": {
+    "name": "Plataforma BET Simulada - API v1",
+    "description": "Collection oficial da camada de APIs (BE06/BE07/BE14) com fluxos principais e cenários mínimos de validação (CT01-CT18).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "userToken", "value": "mock-jwt-2-USER-ACTIVE" },
+    { "key": "adminToken", "value": "mock-jwt-1-ADMIN-ACTIVE" }
+  ],
+  "item": [
+    {
+      "name": "01 - Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Auth (CT01 - CT04, CT15)",
+      "item": [
+        {
+          "name": "CT01 - Cadastro válido (POST /auth/register)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Novo Apostador\",\n  \"email\": \"novo.apostador@virtualbet.local\",\n  \"senha\": \"SenhaForte12345!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "CT02 - E-mail duplicado (POST /auth/register -> 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Duplicado\",\n  \"email\": \"user@virtualbet.local\",\n  \"senha\": \"SenhaForte12345!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login USER (POST /auth/login)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@virtualbet.local\",\n  \"senha\": \"UserPassword123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "CT03 - Login incorreto (POST /auth/login -> 401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@virtualbet.local\",\n  \"senha\": \"SenhaErrada123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "CT04 - Token expirado (GET /users/me -> 401)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer expired" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Logout (POST /auth/logout)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Users & Permissões (CT05, CT06)",
+      "item": [
+        {
+          "name": "GET /users/me (USER)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "CT05 - USER acessando rota ADMIN (GET /users -> 403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "GET /users (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Eventos & Cotações",
+      "item": [
+        {
+          "name": "GET /categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categories" }
+        },
+        {
+          "name": "GET /participants",
+          "request": { "method": "GET", "url": "{{baseUrl}}/participants" }
+        },
+        {
+          "name": "GET /events",
+          "request": { "method": "GET", "url": "{{baseUrl}}/events" }
+        },
+        {
+          "name": "GET /events/1/odds",
+          "request": { "method": "GET", "url": "{{baseUrl}}/events/1/odds" }
+        },
+        {
+          "name": "POST /events (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoriaId\": 1,\n  \"titulo\": \"Clássico Simulado\",\n  \"descricao\": \"Evento criado pelo admin\",\n  \"dataInicio\": \"2026-12-20T18:00:00.000Z\",\n  \"participanteIds\": [1, 2],\n  \"status\": \"OPEN\"\n}"
+            },
+            "url": "{{baseUrl}}/events"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Carteira & Apostas (CT07 - CT12, CT18)",
+      "item": [
+        {
+          "name": "GET /wallet (USER)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/wallet"
+          }
+        },
+        {
+          "name": "GET /wallet/transactions (USER)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/wallet/transactions"
+          }
+        },
+        {
+          "name": "CT07 - Aposta válida (POST /bets -> 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": 50,\n  \"versaoCotacao\": 1,\n  \"chaveIdempotencia\": \"postman-bet-001\"\n}"
+            },
+            "url": "{{baseUrl}}/bets"
+          }
+        },
+        {
+          "name": "CT12 - Requisição duplicada (POST /bets -> 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": 50,\n  \"versaoCotacao\": 1,\n  \"chaveIdempotencia\": \"postman-bet-001\"\n}"
+            },
+            "url": "{{baseUrl}}/bets"
+          }
+        },
+        {
+          "name": "CT08 - Aposta sem saldo (POST /bets -> 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": 999999,\n  \"versaoCotacao\": 1,\n  \"chaveIdempotencia\": \"postman-bet-no-balance\"\n}"
+            },
+            "url": "{{baseUrl}}/bets"
+          }
+        },
+        {
+          "name": "CT10 - Aposta com valor negativo (POST /bets -> 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": -10,\n  \"versaoCotacao\": 1,\n  \"chaveIdempotencia\": \"postman-bet-neg\"\n}"
+            },
+            "url": "{{baseUrl}}/bets"
+          }
+        },
+        {
+          "name": "CT18 - Cotação alterada (POST /bets -> 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cotacaoId\": 1,\n  \"valor\": 10,\n  \"versaoCotacao\": 99,\n  \"chaveIdempotencia\": \"postman-bet-odd-changed\"\n}"
+            },
+            "url": "{{baseUrl}}/bets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Resultados & Admin (CT13, CT14)",
+      "item": [
+        {
+          "name": "POST /events/1/result (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cotacaoVencedoraId\": 1,\n  \"descricao\": \"Vitória do Time Alpha\"\n}"
+            },
+            "url": "{{baseUrl}}/events/1/result"
+          }
+        },
+        {
+          "name": "GET /admin/dashboard (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/dashboard"
+          }
+        },
+        {
+          "name": "GET /admin/logs (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/logs"
+          }
+        }
+      ]
+    }
+  ]
+}

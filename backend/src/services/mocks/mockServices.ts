@@ -39,6 +39,14 @@ import {
 } from '../../enums';
 import { AppError } from '../../errors/AppError';
 import {
+  extractTeamsFromTitle,
+  formatScoreDescription,
+  inferOddOutcome,
+  resolveBetSettlementStatus,
+  resolveWinningOddForScore,
+  validateFootballScore,
+} from '../betResult.service';
+import {
   IAdminService,
   IAuthService,
   IBetService,
@@ -401,6 +409,49 @@ export const mockEventService: IEventService = {
     }
     item.status = EventStatus.CANCELED;
     item.atualizadoEm = now();
+
+    const eventOddIds = new Set(
+      odds.filter((o) => o.eventoId === id).map((o) => o.id)
+    );
+    for (const odd of odds) {
+      if (odd.eventoId === id) {
+        odd.status = OddStatus.CLOSED;
+        odd.atualizadoEm = now();
+      }
+    }
+
+    for (const bet of bets) {
+      if (eventOddIds.has(bet.cotacaoId) && bet.status === BetStatus.PENDING) {
+        const nextStatus = resolveBetSettlementStatus({
+          eventStatus: EventStatus.CANCELED,
+          betOddId: bet.cotacaoId,
+        });
+        if (nextStatus !== BetStatus.CANCELED) continue;
+
+        const wallet = wallets.find((w) => w.usuarioId === bet.usuarioId);
+        if (wallet) {
+          const saldoAnterior = wallet.saldo;
+          const saldoPosterior = Number((saldoAnterior + bet.valor).toFixed(2));
+          wallet.saldo = saldoPosterior;
+          wallet.atualizadoEm = now();
+          transactions.push({
+            id: transactions.length + 1,
+            carteiraId: wallet.id,
+            apostaId: bet.id,
+            tipo: TransactionType.REFUND,
+            valor: bet.valor,
+            saldoAnterior,
+            saldoPosterior,
+            referencia: `REFUND-EVENT-${id}-BET-${bet.id}`,
+            criadoEm: now(),
+          });
+        }
+        bet.status = BetStatus.CANCELED;
+        bet.retornoFinal = bet.valor;
+        bet.finalizadoEm = now();
+      }
+    }
+
     logs.push({
       id: logs.length + 1,
       usuarioId: adminId,
@@ -571,13 +622,33 @@ export const mockBetService: IBetService = {
   },
 
   async findAllByUser(userId: number) {
-    return bets.filter((b) => b.usuarioId === userId);
+    return bets
+      .filter((b) => b.usuarioId === userId)
+      .map((b) => {
+        const odd = odds.find((o) => o.id === b.cotacaoId);
+        const result = odd
+          ? results.find((r) => r.eventoId === odd.eventoId)
+          : undefined;
+        return {
+          ...b,
+          golsMandante: result?.golsMandante ?? null,
+          golsVisitante: result?.golsVisitante ?? null,
+        };
+      });
   },
 
   async findByIdForUser(userId: number, betId: number) {
     const bet = bets.find((b) => b.id === betId && b.usuarioId === userId);
     if (!bet) throw new AppError('Aposta não encontrada.', 404, 'BET_NOT_FOUND');
-    return bet;
+    const odd = odds.find((o) => o.id === bet.cotacaoId);
+    const result = odd
+      ? results.find((r) => r.eventoId === odd.eventoId)
+      : undefined;
+    return {
+      ...bet,
+      golsMandante: result?.golsMandante ?? null,
+      golsVisitante: result?.golsVisitante ?? null,
+    };
   },
 };
 
@@ -592,17 +663,160 @@ export const mockResultService: IResultService = {
       throw new AppError('Resultado já registrado para este evento.', 409, 'CONFLICT');
     }
     const event = await mockEventService.findById(eventId);
+    if (event.status === EventStatus.CANCELED) {
+      throw new AppError(
+        'Não é possível registrar resultado para evento cancelado.',
+        409,
+        'CONFLICT'
+      );
+    }
+    if (event.status === EventStatus.FINISHED) {
+      throw new AppError('Evento já finalizado.', 409, 'CONFLICT');
+    }
+    if (event.status !== EventStatus.CLOSED) {
+      throw new AppError(
+        'Encerre o evento (CLOSED) antes de registrar o resultado.',
+        409,
+        'CONFLICT'
+      );
+    }
+
+    const score = validateFootballScore(data.golsMandante, data.golsVisitante);
+    const eventOdds = odds.filter((o) => o.eventoId === eventId);
+    const [titleHome, titleAway] = extractTeamsFromTitle(event.titulo);
+    const homeParticipant = participants.find(
+      (p) => p.id === event.participanteIds[0]
+    );
+    const awayParticipant = participants.find(
+      (p) => p.id === event.participanteIds[1]
+    );
+    const homeTeamName = homeParticipant?.nome ?? titleHome;
+    const awayTeamName = awayParticipant?.nome ?? titleAway;
+
+    let winningOddId: number;
+    let desfecho: ResultResponseDTO['desfecho'] = null;
+    let descricao = data.descricao ?? null;
+
+    if (score.homeGoals !== null && score.awayGoals !== null) {
+      const resolved = resolveWinningOddForScore({
+        homeGoals: score.homeGoals,
+        awayGoals: score.awayGoals,
+        odds: eventOdds,
+        homeTeamName,
+        awayTeamName,
+        explicitWinningOddId: data.cotacaoVencedoraId,
+      });
+      winningOddId = resolved.winningOddId;
+      desfecho = resolved.outcome;
+      if (descricao === null) {
+        descricao = formatScoreDescription(
+          score.homeGoals,
+          score.awayGoals,
+          resolved.outcome
+        );
+      }
+    } else {
+      if (data.cotacaoVencedoraId === undefined) {
+        throw new AppError(
+          'Informe cotacaoVencedoraId ou o placar completo.',
+          422,
+          'VALIDATION_ERROR'
+        );
+      }
+      const winningOdd = eventOdds.find((o) => o.id === data.cotacaoVencedoraId);
+      if (!winningOdd) {
+        throw new AppError(
+          'A cotação vencedora não pertence a este evento.',
+          400,
+          'INVALID_ODD'
+        );
+      }
+      winningOddId = winningOdd.id;
+      desfecho = inferOddOutcome(winningOdd.descricao, homeTeamName, awayTeamName);
+    }
+
+    const timestamp = now();
     const result: ResultResponseDTO = {
       id: results.length + 1,
       eventoId: eventId,
-      cotacaoVencedoraId: data.cotacaoVencedoraId,
-      descricao: data.descricao ?? null,
+      cotacaoVencedoraId: winningOddId,
+      golsMandante: score.homeGoals,
+      golsVisitante: score.awayGoals,
+      desfecho,
+      descricao,
       registradoPor: adminId,
-      criadoEm: now(),
+      criadoEm: timestamp,
     };
     results.push(result);
+
     event.status = EventStatus.FINISHED;
-    event.atualizadoEm = now();
+    event.atualizadoEm = timestamp;
+
+    const eventOddIds = new Set<number>();
+    for (const odd of eventOdds) {
+      odd.status = OddStatus.CLOSED;
+      odd.atualizadoEm = timestamp;
+      eventOddIds.add(odd.id);
+    }
+
+    for (const bet of bets) {
+      if (!eventOddIds.has(bet.cotacaoId) || bet.status !== BetStatus.PENDING) {
+        continue;
+      }
+
+      const nextStatus = resolveBetSettlementStatus({
+        eventStatus: EventStatus.CLOSED,
+        betOddId: bet.cotacaoId,
+        winningOddId,
+      });
+
+      if (nextStatus === BetStatus.WON) {
+        const wallet = wallets.find((w) => w.usuarioId === bet.usuarioId);
+        if (wallet) {
+          const saldoAnterior = wallet.saldo;
+          const premio = bet.retornoPrevisto;
+          const saldoPosterior = Number((saldoAnterior + premio).toFixed(2));
+          wallet.saldo = saldoPosterior;
+          wallet.atualizadoEm = timestamp;
+
+          transactions.push({
+            id: transactions.length + 1,
+            carteiraId: wallet.id,
+            apostaId: bet.id,
+            tipo: TransactionType.REWARD,
+            valor: premio,
+            saldoAnterior,
+            saldoPosterior,
+            referencia: `REWARD-EVENT-${eventId}-BET-${bet.id}`,
+            criadoEm: timestamp,
+          });
+        }
+        bet.status = BetStatus.WON;
+        bet.retornoFinal = bet.retornoPrevisto;
+        bet.finalizadoEm = timestamp;
+      } else if (nextStatus === BetStatus.LOST) {
+        bet.status = BetStatus.LOST;
+        bet.retornoFinal = 0;
+        bet.finalizadoEm = timestamp;
+      }
+    }
+
+    logs.push({
+      id: logs.length + 1,
+      usuarioId: adminId,
+      acao: 'REGISTER_RESULT',
+      entidade: 'resultados',
+      entidadeId: result.id,
+      detalhes: {
+        eventoId: eventId,
+        cotacaoVencedoraId: winningOddId,
+        golsMandante: score.homeGoals,
+        golsVisitante: score.awayGoals,
+        desfecho,
+      },
+      criadoEm: timestamp,
+    });
+
     return result;
   },
 };

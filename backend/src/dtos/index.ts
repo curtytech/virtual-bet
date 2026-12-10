@@ -1,6 +1,7 @@
 import {
   BetStatus,
   EventStatus,
+  MatchOutcome,
   OddStatus,
   Role,
   TransactionType,
@@ -197,11 +198,15 @@ export interface BetResponseDTO {
   chaveIdempotencia: string;
   criadoEm: string;
   finalizadoEm: string | null;
+  golsMandante?: number | null;
+  golsVisitante?: number | null;
 }
 
 // Results
 export interface CreateResultDTO {
-  cotacaoVencedoraId: number;
+  cotacaoVencedoraId?: number;
+  golsMandante?: number | null;
+  golsVisitante?: number | null;
   descricao?: string;
 }
 
@@ -209,6 +214,9 @@ export interface ResultResponseDTO {
   id: number;
   eventoId: number;
   cotacaoVencedoraId: number;
+  golsMandante: number | null;
+  golsVisitante: number | null;
+  desfecho: MatchOutcome | null;
   descricao: string | null;
   registradoPor: number;
   criadoEm: string;

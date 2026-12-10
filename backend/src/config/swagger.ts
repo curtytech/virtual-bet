@@ -527,9 +527,10 @@ export const swaggerSpec = {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['cotacaoVencedoraId'],
                 properties: {
                   cotacaoVencedoraId: { type: 'integer', example: 1 },
+                  golsMandante: { type: 'integer', minimum: 0, nullable: true, example: 2 },
+                  golsVisitante: { type: 'integer', minimum: 0, nullable: true, example: 1 },
                   descricao: { type: 'string', example: 'Time Alpha venceu por 2x1' },
                 },
               },

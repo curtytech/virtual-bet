@@ -137,7 +137,41 @@ export const createBetSchema = z
 // Results
 export const createResultSchema = z
   .object({
-    cotacaoVencedoraId: z.number().int().positive(),
+    cotacaoVencedoraId: z.number().int().positive().optional(),
+    golsMandante: z
+      .number()
+      .int('Gols do mandante deve ser um número inteiro.')
+      .min(0, 'Gols do mandante não pode ser negativo.')
+      .nullable()
+      .optional(),
+    golsVisitante: z
+      .number()
+      .int('Gols do visitante deve ser um número inteiro.')
+      .min(0, 'Gols do visitante não pode ser negativo.')
+      .nullable()
+      .optional(),
     descricao: z.string().trim().max(2000).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    const hasHome = data.golsMandante !== undefined && data.golsMandante !== null;
+    const hasAway = data.golsVisitante !== undefined && data.golsVisitante !== null;
+
+    if (hasHome !== hasAway) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Placar incompleto: informe golsMandante e golsVisitante.',
+        path: [hasHome ? 'golsVisitante' : 'golsMandante'],
+      });
+      return;
+    }
+
+    if (data.cotacaoVencedoraId === undefined && !hasHome) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Informe cotacaoVencedoraId ou o placar completo (golsMandante e golsVisitante).',
+        path: ['cotacaoVencedoraId'],
+      });
+    }
+  });

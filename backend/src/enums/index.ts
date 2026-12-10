@@ -36,3 +36,5 @@ export enum TransactionType {
   REWARD = 'REWARD',
   REFUND = 'REFUND',
 }
+
+export type MatchOutcome = 'HOME' | 'DRAW' | 'AWAY';

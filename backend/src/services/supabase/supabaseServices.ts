@@ -34,6 +34,7 @@ import {
 import {
   BetStatus,
   EventStatus,
+  MatchOutcome,
   OddStatus,
   Role,
   TransactionType,
@@ -41,6 +42,15 @@ import {
 } from '../../enums';
 import { AppError } from '../../errors/AppError';
 import { hashPassword, signJwt, verifyPassword } from '../../utils/security';
+import {
+  extractTeamsFromTitle,
+  formatScoreDescription,
+  inferOddOutcome,
+  resolveBetSettlementStatus,
+  resolveMatchOutcome,
+  resolveWinningOddForScore,
+  validateFootballScore,
+} from '../betResult.service';
 import {
   IAdminService,
   IAuthService,
@@ -235,15 +245,171 @@ function mapBet(row: Record<string, unknown>): BetResponseDTO {
   };
 }
 
-function mapResult(row: Record<string, unknown>): ResultResponseDTO {
+function parseNullableGoal(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const num = Number(value);
+  return Number.isInteger(num) && num >= 0 ? num : null;
+}
+
+function normalizeOutcome(value: unknown): MatchOutcome | null {
+  const upper = String(value ?? '').toUpperCase();
+  if (upper === 'HOME' || upper === 'DRAW' || upper === 'AWAY') {
+    return upper;
+  }
+  return null;
+}
+
+function mapResult(
+  row: Record<string, unknown>,
+  fallbackMeta?: {
+    golsMandante?: unknown;
+    golsVisitante?: unknown;
+    desfecho?: unknown;
+  }
+): ResultResponseDTO {
+  const golsMandante =
+    parseNullableGoal(row.gols_mandante) ??
+    parseNullableGoal(fallbackMeta?.golsMandante);
+  const golsVisitante =
+    parseNullableGoal(row.gols_visitante) ??
+    parseNullableGoal(fallbackMeta?.golsVisitante);
+  const desfecho =
+    golsMandante !== null && golsVisitante !== null
+      ? resolveMatchOutcome(golsMandante, golsVisitante)
+      : normalizeOutcome(row.desfecho ?? fallbackMeta?.desfecho);
+
   return {
     id: Number(row.id),
     eventoId: Number(row.evento_id),
     cotacaoVencedoraId: Number(row.cotacao_vencedora_id),
+    golsMandante,
+    golsVisitante,
+    desfecho,
     descricao: row.descricao != null ? String(row.descricao) : null,
     registradoPor: Number(row.registrado_por),
     criadoEm: String(row.criado_em ?? ''),
   };
+}
+
+function isMissingColumnError(error: PostgrestError | null): boolean {
+  if (!error) return false;
+  return (
+    error.code === 'PGRST204' ||
+    error.code === '42703' ||
+    /column .* does not exist|could not find the .* column/i.test(error.message)
+  );
+}
+
+async function fetchResultMetaFromLogs(
+  resultId: number
+): Promise<{
+  golsMandante?: unknown;
+  golsVisitante?: unknown;
+  desfecho?: unknown;
+} | undefined> {
+  const supabase = getSupabaseClient();
+  const { data } = await supabase
+    .from('logs')
+    .select('detalhes')
+    .eq('acao', 'REGISTER_RESULT')
+    .eq('entidade', 'resultados')
+    .eq('entidade_id', resultId)
+    .order('id', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (data?.detalhes && typeof data.detalhes === 'object') {
+    return data.detalhes as Record<string, unknown>;
+  }
+  return undefined;
+}
+
+async function fetchScoresByOddIds(
+  oddIds: number[]
+): Promise<Map<number, { golsMandante: number | null; golsVisitante: number | null }>> {
+  const resultMap = new Map<
+    number,
+    { golsMandante: number | null; golsVisitante: number | null }
+  >();
+  if (oddIds.length === 0) return resultMap;
+
+  const supabase = getSupabaseClient();
+  const { data: oddRows } = await supabase
+    .from('cotacoes')
+    .select('id, evento_id')
+    .in('id', oddIds);
+
+  const eventByOdd = new Map<number, number>();
+  const eventIds = new Set<number>();
+  for (const row of oddRows ?? []) {
+    const oddId = Number(row.id);
+    const eventId = Number(row.evento_id);
+    eventByOdd.set(oddId, eventId);
+    eventIds.add(eventId);
+  }
+
+  if (eventIds.size === 0) return resultMap;
+
+  const { data: resultRows } = await supabase
+    .from('resultados')
+    .select('*')
+    .in('evento_id', Array.from(eventIds));
+
+  const scoreByEvent = new Map<
+    number,
+    { golsMandante: number | null; golsVisitante: number | null }
+  >();
+  for (const rRow of resultRows ?? []) {
+    const evId = Number(rRow.evento_id);
+    let mapped = mapResult(rRow);
+    if (mapped.golsMandante === null && mapped.golsVisitante === null) {
+      const meta = await fetchResultMetaFromLogs(mapped.id);
+      mapped = mapResult(rRow, meta);
+    }
+    scoreByEvent.set(evId, {
+      golsMandante: mapped.golsMandante,
+      golsVisitante: mapped.golsVisitante,
+    });
+  }
+
+  for (const [oddId, evId] of eventByOdd.entries()) {
+    const score = scoreByEvent.get(evId);
+    if (score) {
+      resultMap.set(oddId, score);
+    }
+  }
+  return resultMap;
+}
+
+async function creditWalletOptimistic(
+  userId: number,
+  amount: number
+): Promise<{ walletId: number; saldoAnterior: number; saldoPosterior: number }> {
+  const supabase = getSupabaseClient();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const wallet = await supabaseWalletService.findByUserId(userId);
+    const saldoAnterior = wallet.saldo;
+    const saldoPosterior = Number((saldoAnterior + amount).toFixed(2));
+
+    const { data: updated, error } = await supabase
+      .from('carteiras')
+      .update({ saldo: saldoPosterior, atualizado_em: nowIso() })
+      .eq('id', wallet.id)
+      .eq('saldo', saldoAnterior)
+      .select('id')
+      .maybeSingle();
+
+    if (error) handleDbError(error, 'carteiras');
+    if (updated) {
+      return { walletId: wallet.id, saldoAnterior, saldoPosterior };
+    }
+  }
+
+  throw new AppError(
+    'Conflito de concorrência ao creditar carteira.',
+    409,
+    'CONFLICT'
+  );
 }
 
 function mapLog(row: Record<string, unknown>): AuditLogResponseDTO {
@@ -1331,7 +1497,19 @@ export const supabaseBetService: IBetService = {
       .order('id', { ascending: false });
 
     if (error) handleDbError(error, 'apostas');
-    return (data ?? []).map(mapBet);
+    const mappedBets = (data ?? []).map(mapBet);
+    const scoresByOdd = await fetchScoresByOddIds(
+      Array.from(new Set(mappedBets.map((b) => b.cotacaoId)))
+    );
+
+    return mappedBets.map((bet) => {
+      const score = scoresByOdd.get(bet.cotacaoId);
+      return {
+        ...bet,
+        golsMandante: score?.golsMandante ?? null,
+        golsVisitante: score?.golsVisitante ?? null,
+      };
+    });
   },
 
   async findByIdForUser(userId: number, betId: number): Promise<BetResponseDTO> {
@@ -1347,7 +1525,14 @@ export const supabaseBetService: IBetService = {
     if (!data) {
       throw new AppError('Aposta não encontrada.', 404, 'BET_NOT_FOUND');
     }
-    return mapBet(data);
+    const bet = mapBet(data);
+    const scoresByOdd = await fetchScoresByOddIds([bet.cotacaoId]);
+    const score = scoresByOdd.get(bet.cotacaoId);
+    return {
+      ...bet,
+      golsMandante: score?.golsMandante ?? null,
+      golsVisitante: score?.golsVisitante ?? null,
+    };
   },
 };
 
@@ -1364,7 +1549,13 @@ export const supabaseResultService: IResultService = {
     if (!data) {
       throw new AppError('Resultado não encontrado.', 404, 'NOT_FOUND');
     }
-    return mapResult(data);
+
+    const mapped = mapResult(data);
+    if (mapped.golsMandante === null && mapped.golsVisitante === null) {
+      const meta = await fetchResultMetaFromLogs(mapped.id);
+      return mapResult(data, meta);
+    }
+    return mapped;
   },
 
   async create(
@@ -1397,28 +1588,112 @@ export const supabaseResultService: IResultService = {
         'CONFLICT'
       );
     }
-
-    const winningOdd = await supabaseOddService.findById(data.cotacaoVencedoraId);
-    if (winningOdd.eventoId !== eventId) {
+    if (event.status === EventStatus.FINISHED) {
+      throw new AppError('Evento já finalizado.', 409, 'CONFLICT');
+    }
+    if (event.status !== EventStatus.CLOSED) {
       throw new AppError(
-        'A cotação vencedora não pertence a este evento.',
-        400,
-        'INVALID_ODD'
+        'Encerre o evento (CLOSED) antes de registrar o resultado.',
+        409,
+        'CONFLICT'
       );
     }
 
+    const score = validateFootballScore(data.golsMandante, data.golsVisitante);
+    const eventOdds = await supabaseOddService.findByEventId(eventId);
+
+    const [titleHome, titleAway] = extractTeamsFromTitle(event.titulo);
+    let homeTeamName: string | null = titleHome;
+    let awayTeamName: string | null = titleAway;
+    if (event.participanteIds.length >= 2) {
+      const { data: participantRows } = await supabase
+        .from('participantes')
+        .select('id, nome')
+        .in('id', event.participanteIds.slice(0, 2));
+
+      const byId = new Map<number, string>();
+      for (const row of participantRows ?? []) {
+        byId.set(Number(row.id), String(row.nome ?? ''));
+      }
+      homeTeamName = byId.get(event.participanteIds[0]) ?? homeTeamName;
+      awayTeamName = byId.get(event.participanteIds[1]) ?? awayTeamName;
+    }
+
+    let winningOddId: number;
+    let desfecho: MatchOutcome | null = null;
+    let descricao = data.descricao ?? null;
+
+    if (score.homeGoals !== null && score.awayGoals !== null) {
+      const resolved = resolveWinningOddForScore({
+        homeGoals: score.homeGoals,
+        awayGoals: score.awayGoals,
+        odds: eventOdds,
+        homeTeamName,
+        awayTeamName,
+        explicitWinningOddId: data.cotacaoVencedoraId,
+      });
+      winningOddId = resolved.winningOddId;
+      desfecho = resolved.outcome;
+      if (descricao === null) {
+        descricao = formatScoreDescription(
+          score.homeGoals,
+          score.awayGoals,
+          resolved.outcome
+        );
+      }
+    } else {
+      if (data.cotacaoVencedoraId === undefined) {
+        throw new AppError(
+          'Informe cotacaoVencedoraId ou o placar completo.',
+          422,
+          'VALIDATION_ERROR'
+        );
+      }
+      const winningOdd = eventOdds.find((o) => o.id === data.cotacaoVencedoraId);
+      if (!winningOdd) {
+        throw new AppError(
+          'A cotação vencedora não pertence a este evento.',
+          400,
+          'INVALID_ODD'
+        );
+      }
+      winningOddId = winningOdd.id;
+      desfecho = inferOddOutcome(winningOdd.descricao, homeTeamName, awayTeamName);
+    }
+
     const timestamp = nowIso();
-    const { data: created, error: createErr } = await supabase
+    const basePayload: Record<string, unknown> = {
+      evento_id: eventId,
+      cotacao_vencedora_id: winningOddId,
+      descricao,
+      registrado_por: adminId,
+      criado_em: timestamp,
+    };
+
+    const hasScore = score.homeGoals !== null && score.awayGoals !== null;
+    const payloadWithScore = hasScore
+      ? {
+          ...basePayload,
+          gols_mandante: score.homeGoals,
+          gols_visitante: score.awayGoals,
+        }
+      : basePayload;
+
+    let { data: created, error: createErr } = await supabase
       .from('resultados')
-      .insert({
-        evento_id: eventId,
-        cotacao_vencedora_id: data.cotacaoVencedoraId,
-        descricao: data.descricao ?? null,
-        registrado_por: adminId,
-        criado_em: timestamp,
-      })
+      .insert(payloadWithScore)
       .select('*')
       .single();
+
+    if (hasScore && isMissingColumnError(createErr)) {
+      const retry = await supabase
+        .from('resultados')
+        .insert(basePayload)
+        .select('*')
+        .single();
+      created = retry.data;
+      createErr = retry.error;
+    }
 
     if (createErr || !created) {
       handleDbError(
@@ -1432,13 +1707,7 @@ export const supabaseResultService: IResultService = {
       .update({ status: EventStatus.FINISHED, atualizado_em: timestamp })
       .eq('id', eventId);
 
-    const { data: eventOdds, error: oddsErr } = await supabase
-      .from('cotacoes')
-      .select('id')
-      .eq('evento_id', eventId);
-    if (oddsErr) handleDbError(oddsErr, 'cotacoes');
-
-    const oddIds = (eventOdds ?? []).map((o) => Number(o.id));
+    const oddIds = eventOdds.map((o) => o.id);
     if (oddIds.length > 0) {
       await supabase
         .from('cotacoes')
@@ -1455,30 +1724,36 @@ export const supabaseResultService: IResultService = {
       const finTime = nowTime();
       for (const betRow of pendingBets ?? []) {
         const bet = mapBet(betRow);
-        const won = bet.cotacaoId === data.cotacaoVencedoraId;
+        const nextStatus = resolveBetSettlementStatus({
+          eventStatus: EventStatus.CLOSED,
+          betOddId: bet.cotacaoId,
+          winningOddId,
+        });
 
-        if (won) {
-          const wallet = await supabaseWalletService.findByUserId(bet.usuarioId);
-          const saldoAnterior = wallet.saldo;
+        if (nextStatus === BetStatus.PENDING) continue;
+
+        if (nextStatus === BetStatus.WON) {
           const premio = bet.retornoPrevisto;
-          const saldoPosterior = Number((saldoAnterior + premio).toFixed(2));
-
-          await supabase
-            .from('carteiras')
-            .update({ saldo: saldoPosterior, atualizado_em: nowIso() })
-            .eq('id', wallet.id);
-
-          await supabase
+          const { data: claimedBet, error: claimErr } = await supabase
             .from('apostas')
             .update({
               status: BetStatus.WON,
               retorno_final: premio,
               finalizado_em: finTime,
             })
-            .eq('id', bet.id);
+            .eq('id', bet.id)
+            .eq('status', BetStatus.PENDING)
+            .select('id')
+            .maybeSingle();
+
+          if (claimErr) handleDbError(claimErr, 'apostas');
+          if (!claimedBet) continue;
+
+          const { walletId, saldoAnterior, saldoPosterior } =
+            await creditWalletOptimistic(bet.usuarioId, premio);
 
           await insertTransaction({
-            carteiraId: wallet.id,
+            carteiraId: walletId,
             apostaId: bet.id,
             tipo: TransactionType.REWARD,
             valor: premio,
@@ -1486,20 +1761,28 @@ export const supabaseResultService: IResultService = {
             saldoPosterior,
             referencia: `REWARD-EVENT-${eventId}-BET-${bet.id}`,
           });
-        } else {
-          await supabase
+        } else if (nextStatus === BetStatus.LOST) {
+          const { error: lostErr } = await supabase
             .from('apostas')
             .update({
               status: BetStatus.LOST,
               retorno_final: 0,
               finalizado_em: finTime,
             })
-            .eq('id', bet.id);
+            .eq('id', bet.id)
+            .eq('status', BetStatus.PENDING);
+
+          if (lostErr) handleDbError(lostErr, 'apostas');
         }
       }
     }
 
-    const result = mapResult(created);
+    const result = mapResult(created, {
+      golsMandante: score.homeGoals,
+      golsVisitante: score.awayGoals,
+      desfecho,
+    });
+
     await writeAuditLog({
       usuarioId: adminId,
       acao: 'REGISTER_RESULT',
@@ -1507,7 +1790,10 @@ export const supabaseResultService: IResultService = {
       entidadeId: result.id,
       detalhes: {
         eventoId: eventId,
-        cotacaoVencedoraId: data.cotacaoVencedoraId,
+        cotacaoVencedoraId: winningOddId,
+        golsMandante: score.homeGoals,
+        golsVisitante: score.awayGoals,
+        desfecho,
       },
     });
 

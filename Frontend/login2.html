@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VirtualBet - Acesso Esportivo</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/api.js"></script>
 </head>
 <body class="bg-zinc-950 text-white min-h-screen flex items-center justify-center p-4 relative overflow-hidden font-sans">
 
@@ -77,7 +78,7 @@
       <!-- Campo E-mail ou Usuário -->
       <div>
         <label for="email" class="block text-xs font-medium uppercase tracking-wider text-zinc-300 mb-2">
-          E-mail ou Usuário
+          E-mail
         </label>
         <input 
           type="text" 
@@ -125,7 +126,7 @@
     <div class="mt-6 pt-6 border-t border-zinc-800/80 text-center">
       <p class="text-sm text-zinc-400">
         Ainda não tem conta? 
-        <a href="cadastro.html" class="text-emerald-400 font-semibold hover:underline">
+        <a href="cadastro2.html" class="text-emerald-400 font-semibold hover:underline">
           Criar conta grátis
         </a>
       </p>
@@ -134,11 +135,7 @@
   </main>
 
   <script>
-    const API_BASE_URL = 'http://localhost:3000/api/v1';
-    const USE_API = false;
-
     const STORAGE_KEYS = {
-      USERS: '@VirtualBet:users',
       SESSION: '@VirtualBet:session',
       TOKEN: '@VirtualBet:token'
     };
@@ -175,41 +172,12 @@
       loginSubmitBtn.textContent = 'Entrando...';
 
       try {
-        if (USE_API) {
-          const response = await fetch(`${API_BASE_URL}/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: identifier.toLowerCase(), senha })
-          });
-          const json = await response.json();
-          if (!response.ok || !json.success) {
-            throw new Error(json.message || 'Credenciais inválidas.');
-          }
-          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(json.data.user));
-          localStorage.setItem(STORAGE_KEYS.TOKEN, json.data.token);
-        } else {
-          const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
-          const foundUser = users.find(
-            u => (u.email.toLowerCase() === identifier.toLowerCase() || u.nome.toLowerCase() === identifier.toLowerCase()) &&
-                 u.senha === senha
-          );
-
-          if (!foundUser) {
-            showLoginError('E-mail ou senha inválidos. Se ainda não tem conta, clique em "Criar conta grátis".');
-            loginSubmitBtn.disabled = false;
-            loginSubmitBtn.textContent = 'Entrar na Plataforma';
-            return;
-          }
-
-          const publicUser = {
-            id: foundUser.id,
-            nome: foundUser.nome,
-            email: foundUser.email,
-            role: foundUser.role || 'USER'
-          };
-          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(publicUser));
-          localStorage.setItem(STORAGE_KEYS.TOKEN, `local-session-${foundUser.id}`);
-        }
+        const result = await window.virtualBetApi.request('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email: identifier.toLowerCase(), senha })
+        });
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(result.user));
+        localStorage.setItem(STORAGE_KEYS.TOKEN, result.token);
 
         window.location.href = 'index.html';
       } catch (err) {

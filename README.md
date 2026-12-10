@@ -67,6 +67,7 @@ Se estiver tudo certo, o terminal exibirá:
 - A lista das 12 tabelas do banco (`apostas`, `carteiras`, `categorias`, `cotacoes`, `eventos`, `eventos_participantes`, `logs`, `participantes`, `resultados`, `sessoes`, `transacoes`, `usuarios`).
 
 ### 5. Subir o servidor
+Abra um terminal na pasta `backend` e execute:
 ```bash
 npm run dev
 ```
@@ -75,6 +76,13 @@ Você verá no terminal:
 - **Health Check (status da API + banco):** `http://localhost:3000/api/v1/health`
 - **Swagger UI (testar rotas pelo navegador):** `http://localhost:3000/docs`
 - `Fonte de dados ativa: Supabase (HTTPS)`
+
+### 6. Subir o Frontend
+Em outro terminal, na raiz do repositório, sirva os arquivos estáticos:
+```bash
+python -m http.server 5173 --directory Frontend
+```
+Abra `http://localhost:5173/login2.html`. O Frontend usa a API em `http://localhost:3000/api/v1`; não abra os arquivos diretamente via `file://`.
 
 ---
 

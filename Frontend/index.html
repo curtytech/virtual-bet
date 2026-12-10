@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VirtualBet - Dashboard & Arena</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/api.js"></script>
   <script>
     // Guarda de rota imediata: sem sessão ativa, redireciona para o login antes de renderizar
     if (!localStorage.getItem('@VirtualBet:session')) {
-      window.location.replace('login.html');
+      window.location.replace('login2.html');
     }
   </script>
 </head>
@@ -66,6 +67,8 @@
 
   <!-- CONTEÚDO PRINCIPAL -->
   <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+    <div id="api-error-alert" class="hidden p-4 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium"></div>
 
     <!-- RESUMO DO DASHBOARD -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -247,8 +250,7 @@
     // =========================================================================
     // PROTEÇÃO DE ROTA E SESSÃO DO USUÁRIO
     // =========================================================================
-    const API_BASE_URL = 'http://localhost:3000/api/v1';
-    const USE_API = false;
+    const USE_API = true;
 
     const STORAGE_KEYS = {
       SESSION: '@VirtualBet:session',
@@ -256,9 +258,9 @@
       MATCHES: '@VirtualBet:matches_v2'
     };
 
-    const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+    const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null') || { id: 0 };
     if (!currentUser || !currentUser.id) {
-      window.location.replace('login.html');
+      window.location.replace('login2.html');
     }
 
     const USER_WALLET_KEY = `@VirtualBet:wallet_${currentUser.id}`;
@@ -282,6 +284,7 @@
     const dashPendingEl = document.getElementById('dash-pending');
     const dashWonEl = document.getElementById('dash-won');
     const dashRewardsEl = document.getElementById('dash-rewards');
+    const apiErrorAlert = document.getElementById('api-error-alert');
 
     const categoryFiltersEl = document.getElementById('category-filters');
     const eventsListEl = document.getElementById('events-list');
@@ -477,28 +480,40 @@
     }
 
     async function fetchApi(endpoint, options = {}) {
-      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-          ...options.headers
-        }
-      });
+      return window.virtualBetApi.request(endpoint, options);
+    }
 
-      if (response.status === 401) {
-        localStorage.removeItem(STORAGE_KEYS.SESSION);
-        localStorage.removeItem(STORAGE_KEYS.TOKEN);
-        window.location.replace('login.html');
-        return null;
+    function normalizeSearchText(value) {
+      return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    function normalizeApiOdd(odd, homeTeam, awayTeam, index) {
+      const description = normalizeSearchText(odd.descricao);
+      let selection;
+      if (description.includes('empate') || description.includes('draw')) {
+        selection = 'DRAW';
+      } else if (
+        description.includes(normalizeSearchText(homeTeam)) ||
+        description.includes('mandante') ||
+        description.includes('home')
+      ) {
+        selection = 'HOME';
+      } else if (
+        description.includes(normalizeSearchText(awayTeam)) ||
+        description.includes('visitante') ||
+        description.includes('away')
+      ) {
+        selection = 'AWAY';
+      } else {
+        selection = ['HOME', 'DRAW', 'AWAY'][index] || 'AWAY';
       }
 
-      const json = await response.json();
-      if (!response.ok || !json.success) {
-        throw new Error(json.message || 'Erro na operação.');
-      }
-      return json.data;
+      return {
+        ...odd,
+        evento_id: odd.eventoId,
+        selection,
+        codeLabel: { HOME: '1', DRAW: 'X', AWAY: '2' }[selection]
+      };
     }
 
     async function initDashboard() {
@@ -506,22 +521,66 @@
       navUserEmailEl.textContent = currentUser.email || '';
 
       if (USE_API) {
-        const [cats, rawEvents, walletData, betsData] = await Promise.all([
+        const [cats, rawEvents, participants, walletData, betsData] = await Promise.all([
           fetchApi('/categories'),
           fetchApi('/events'),
+          fetchApi('/participants'),
           fetchApi('/wallet'),
           fetchApi('/bets')
         ]);
 
         categories = cats.filter(c => c.ativo);
-        wallet = walletData;
-        userBets = betsData;
+        wallet = { ...walletData, atualizado_em: walletData.atualizadoEm };
         matches = await Promise.all(
-          rawEvents.map(async ev => ({
-            ...ev,
-            cotacoes: await fetchApi(`/events/${ev.id}/odds`)
-          }))
+          rawEvents.map(async event => {
+            const eventParticipants = (event.participanteIds || [])
+              .map(id => participants.find(participant => participant.id === id)?.nome)
+              .filter(Boolean);
+            const parsedTeams = event.titulo.split(/\s+(?:vs?\.?|x)\s+/i);
+            const hasParsedTeams = parsedTeams.length > 1;
+            const homeTeam = eventParticipants[0] || (hasParsedTeams ? parsedTeams[0] : 'Mandante');
+            const awayTeam = eventParticipants[1] || (hasParsedTeams ? parsedTeams[1] : 'Visitante');
+            const odds = await fetchApi(`/events/${event.id}/odds`);
+
+            return {
+              ...event,
+              categoria_id: event.categoriaId,
+              descricao: event.descricao || event.titulo,
+              data_inicio: event.dataInicio,
+              status: event.status === 'CANCELED' ? 'CANCELLED' : event.status,
+              home_team: homeTeam,
+              away_team: awayTeam,
+              home_goals: null,
+              away_goals: null,
+              cotacoes: odds.map((odd, index) =>
+                normalizeApiOdd(odd, homeTeam, awayTeam, index)
+              )
+            };
+          })
         );
+        const oddsById = new Map(
+          matches.flatMap(match => match.cotacoes.map(odd => [odd.id, odd]))
+        );
+        userBets = betsData.map(bet => {
+          const odd = oddsById.get(bet.cotacaoId);
+          const match = matches.find(item => item.id === odd?.evento_id);
+          return {
+            ...bet,
+            cotacao_id: bet.cotacaoId,
+            odd_registrada: bet.oddRegistrada,
+            retorno_previsto: bet.retornoPrevisto,
+            retorno_final: bet.retornoFinal,
+            match_id: match?.id,
+            match_title: match ? `${match.home_team} x ${match.away_team}` : 'Partida',
+            selection: odd?.selection || '—',
+            cotacao_descricao: odd?.descricao || 'Cotação indisponível',
+            home_goals: bet.golsMandante,
+            away_goals: bet.golsVisitante,
+            status: bet.status === 'CANCELED' || bet.status === 'CANCELLED' ? 'VOID' : bet.status
+          };
+        });
+
+        document.getElementById('open-simulator-btn').classList.add('hidden');
       } else {
         ensureUserStorage();
         categories = getDefaultMockData().mockCategories;
@@ -648,7 +707,11 @@
               <span class="text-sm font-black text-emerald-400 tabular-nums">${Number(odd.odd).toFixed(2)}</span>
             </button>
           `;
-        }).join('');
+        }).join('') || `
+          <p class="sm:col-span-3 p-3 rounded-xl bg-black/40 text-center text-xs text-zinc-500">
+            Sem cotações disponíveis neste evento.
+          </p>
+        `;
 
         return `
           <article class="rounded-2xl p-5 sm:p-6 bg-zinc-900/75 backdrop-blur-xl border border-zinc-800/90 hover:border-emerald-500/30 transition space-y-4">
@@ -822,7 +885,6 @@
 
       const payload = {
         cotacao_id: selectedSlip.cotacao.id,
-        selection: selectedSlip.cotacao.selection,
         valor: valor,
         versao: selectedSlip.cotacao.versao,
         chave_idempotencia: crypto.randomUUID()
@@ -835,7 +897,7 @@
         if (USE_API) {
           await fetchApi('/bets', {
             method: 'POST',
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ ...payload, valor: valor.toFixed(2) })
           });
           await initDashboard();
         } else {
@@ -1152,16 +1214,22 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
-      if (USE_API) {
-        await fetchApi('/auth/logout', { method: 'POST' }).catch(() => null);
+      try {
+        if (USE_API) await fetchApi('/auth/logout', { method: 'POST' });
+      } catch (error) {
+        console.error('Não foi possível encerrar a sessão no backend:', error);
+      } finally {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+        localStorage.removeItem(STORAGE_KEYS.TOKEN);
+        window.location.replace('login2.html');
       }
-      localStorage.removeItem(STORAGE_KEYS.SESSION);
-      localStorage.removeItem(STORAGE_KEYS.TOKEN);
-      window.location.replace('login.html');
     });
 
     // Inicializar Dashboard
-    initDashboard();
+    initDashboard().catch(error => {
+      apiErrorAlert.textContent = `Não foi possível carregar os dados da API: ${error.message}`;
+      apiErrorAlert.classList.remove('hidden');
+    });
   </script>
 </body>
 </html>

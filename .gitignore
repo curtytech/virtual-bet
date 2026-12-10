@@ -1,0 +1,11 @@
+# Dependências e builds
+node_modules/
+dist/
+coverage/
+*.log
+
+# Variáveis de ambiente (NUNCA subir chaves/senhas para o Git)
+.env
+.env.local
+.env.*.local
+!.env.example

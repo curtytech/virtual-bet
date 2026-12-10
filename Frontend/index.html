@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VirtualBet - Dashboard & Arena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Guarda de rota imediata: sem sessão ativa, redireciona para o login antes de renderizar
+    if (!localStorage.getItem('@VirtualBet:session')) {
+      window.location.replace('login.html');
+    }
+  </script>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen relative overflow-x-hidden font-sans">
+
+  <!-- LUZES DE HOLOFOTE DO ESTÁDIO -->
+  <div class="fixed w-[520px] h-[520px] bg-emerald-500/15 rounded-full blur-3xl -bottom-32 -left-32 pointer-events-none"></div>
+  <div class="fixed w-[420px] h-[420px] bg-emerald-400/10 rounded-full blur-3xl -top-24 -right-24 pointer-events-none"></div>
+
+  <!-- NAVBAR SUPERIOR -->
+  <header class="sticky top-0 z-30 bg-zinc-950/85 backdrop-blur-xl border-b border-zinc-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-4 sm:gap-8">
+        <a href="index.html" class="text-xl sm:text-2xl font-black tracking-tight italic">
+          VIRTUAL<span class="text-emerald-400">BET</span>
+        </a>
+
+        <nav class="flex items-center gap-1.5 sm:gap-2">
+          <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Dashboard
+          </a>
+          <a href="carteira.html" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 transition">
+            Carteira
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button 
+          id="open-simulator-btn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 transition cursor-pointer">
+          Simular Placares
+        </button>
+
+        <a href="carteira.html" title="Gerenciar saldo e extrato" class="flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-black/70 border border-emerald-500/35 hover:border-emerald-400 transition">
+          <span class="text-[10px] uppercase tracking-wider text-zinc-400 hidden md:inline">Saldo</span>
+          <span id="nav-balance" class="text-xs sm:text-sm font-black text-emerald-400 tabular-nums">0,00 pts</span>
+        </a>
+
+        <div class="hidden lg:flex flex-col text-right">
+          <span id="nav-user-name" class="text-xs font-semibold text-zinc-200">Jogador</span>
+          <span id="nav-user-email" class="text-[10px] text-zinc-500">--</span>
+        </div>
+
+        <button 
+          id="logout-btn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 bg-black/60 border border-zinc-800 hover:border-rose-500/50 hover:text-rose-300 transition cursor-pointer">
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+    <!-- RESUMO DO DASHBOARD -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-emerald-900/35 via-zinc-900/80 to-black/90 border border-emerald-500/30">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Saldo Disponível</span>
+          <a href="carteira.html" class="text-[11px] font-bold text-emerald-400 hover:underline">+ Depositar</a>
+        </div>
+        <p id="dash-balance" class="text-xl sm:text-2xl font-black text-white mt-1.5 tabular-nums">0,00 pts</p>
+      </div>
+
+      <div class="rounded-2xl p-4 sm:p-5 bg-zinc-900/75 border border-zinc-800/90">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Em Aberto</span>
+        <p id="dash-pending" class="text-xl sm:text-2xl font-black text-amber-300 mt-1.5 tabular-nums">0</p>
+      </div>
+
+      <div class="rounded-2xl p-4 sm:p-5 bg-zinc-900/75 border border-zinc-800/90">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Apostas Ganhas</span>
+        <p id="dash-won" class="text-xl sm:text-2xl font-black text-emerald-400 mt-1.5 tabular-nums">0</p>
+      </div>
+
+      <div class="rounded-2xl p-4 sm:p-5 bg-zinc-900/75 border border-zinc-800/90">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Total Premiado</span>
+        <p id="dash-rewards" class="text-xl sm:text-2xl font-black text-emerald-300 mt-1.5 tabular-nums">0,00 pts</p>
+      </div>
+    </section>
+
+    <!-- ARENA + BILHETE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- COLUNA ESQUERDA: PARTIDAS E MINHAS APOSTAS (8 Colunas) -->
+      <div class="lg:col-span-8 space-y-8">
+
+        <!-- Cabeçalho + Filtro de Competições -->
+        <section class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                Mercado 1X2 · Tempo Regulamentar
+              </div>
+              <h1 class="text-2xl font-black tracking-tight">Partidas em Destaque</h1>
+            </div>
+
+            <div id="category-filters" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Lista de Partidas -->
+          <div id="events-list" class="space-y-4"></div>
+        </section>
+
+        <!-- Minhas Apostas Registradas -->
+        <section class="rounded-2xl bg-zinc-900/75 backdrop-blur-xl border border-zinc-800/90 overflow-hidden">
+          <div class="p-5 border-b border-zinc-800/80 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-white">Minhas Apostas</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Histórico individual com placares oficiais e status apurados</p>
+            </div>
+            <span id="bets-count" class="px-2.5 py-1 rounded-lg bg-black/60 border border-zinc-800 text-xs font-semibold text-zinc-300">
+              0 bilhetes
+            </span>
+          </div>
+
+          <div id="my-bets-list" class="divide-y divide-zinc-800/60"></div>
+        </section>
+
+      </div>
+
+      <!-- COLUNA DIREITA: BILHETE DE APOSTA (4 Colunas) -->
+      <aside class="lg:col-span-4">
+        <div class="sticky top-24 rounded-2xl p-6 
+                    bg-gradient-to-br from-emerald-900/45 via-zinc-900/85 to-black/95 
+                    backdrop-blur-xl border border-emerald-500/35 
+                    shadow-[0_0_50px_rgba(16,185,129,0.18)]">
+
+          <div class="flex items-center justify-between pb-4 mb-4 border-b border-zinc-800/80">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-300">Bilhete 1X2</h2>
+            <button id="clear-slip-btn" type="button" class="hidden text-xs text-zinc-400 hover:text-rose-400 transition cursor-pointer">
+              Limpar
+            </button>
+          </div>
+
+          <!-- Estado Vazio -->
+          <div id="slip-empty" class="py-10 text-center space-y-2">
+            <p class="text-sm font-medium text-zinc-300">Seu bilhete está vazio</p>
+            <p class="text-xs text-zinc-500">Selecione uma opção (1, X ou 2) nas partidas ao lado.</p>
+          </div>
+
+          <!-- Estado Preenchido -->
+          <div id="slip-active" class="hidden space-y-4">
+            <div class="p-3.5 rounded-xl bg-black/65 border border-zinc-800 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="slip-selection-code" class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] font-mono font-bold text-emerald-400">HOME</span>
+                <span class="text-[10px] text-zinc-500">v<span id="slip-odd-version">1</span></span>
+              </div>
+              <p id="slip-event-title" class="text-xs text-zinc-400"></p>
+              <div class="flex items-center justify-between pt-1">
+                <span id="slip-odd-desc" class="text-sm font-bold text-white"></span>
+                <span id="slip-odd-value" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-black tabular-nums">
+                  1.00
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="bet-amount" class="text-xs font-medium uppercase tracking-wider text-zinc-300">
+                  Valor (Pontos)
+                </label>
+                <span class="text-[11px] text-zinc-400">Disp: <strong id="slip-available-balance" class="text-zinc-200 tabular-nums">0,00</strong></span>
+              </div>
+
+              <input 
+                type="number" 
+                id="bet-amount" 
+                min="1" 
+                step="0.01"
+                placeholder="0.00"
+                class="w-full px-4 py-3 rounded-xl bg-black/70 border border-zinc-800 text-white font-bold text-base tabular-nums
+                       focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+              />
+
+              <div class="grid grid-cols-4 gap-1.5 mt-2">
+                <button type="button" data-quick="10" class="quick-stake py-1.5 rounded-lg bg-black/60 border border-zinc-800 hover:border-emerald-500/40 text-xs font-semibold text-zinc-300 transition cursor-pointer">+10</button>
+                <button type="button" data-quick="50" class="quick-stake py-1.5 rounded-lg bg-black/60 border border-zinc-800 hover:border-emerald-500/40 text-xs font-semibold text-zinc-300 transition cursor-pointer">+50</button>
+                <button type="button" data-quick="100" class="quick-stake py-1.5 rounded-lg bg-black/60 border border-zinc-800 hover:border-emerald-500/40 text-xs font-semibold text-zinc-300 transition cursor-pointer">+100</button>
+                <button type="button" data-quick="MAX" class="quick-stake py-1.5 rounded-lg bg-black/60 border border-zinc-800 hover:border-emerald-500/40 text-xs font-bold text-emerald-400 transition cursor-pointer">MAX</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-black/50 border border-zinc-800/80 flex items-center justify-between">
+              <span class="text-xs text-zinc-400">Retorno Previsto</span>
+              <span id="slip-potential-return" class="text-base font-black text-emerald-400 tabular-nums">0,00 pts</span>
+            </div>
+
+            <div id="slip-feedback" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+
+            <button 
+              id="confirm-bet-btn"
+              type="button"
+              class="w-full py-3.5 px-4 rounded-xl font-bold uppercase tracking-wide text-zinc-950 bg-gradient-to-r from-emerald-400 to-green-500 
+                     hover:from-emerald-300 hover:to-green-400 shadow-lg shadow-emerald-500/25 
+                     active:scale-[0.99] transition cursor-pointer">
+              Confirmar Aposta
+            </button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL: SIMULADOR DE PLACARES E APURAÇÃO -->
+  <div id="simulator-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-zinc-900 border border-amber-500/40 shadow-2xl overflow-hidden">
+      
+      <div class="p-5 border-b border-zinc-800 flex items-center justify-between bg-black/40">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Sandbox · Motor resolveBet (1X2)</span>
+          <h3 class="text-lg font-black text-white">Simulador de Placares & Apuração</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="reset-sim-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-rose-500/20 hover:text-rose-300 text-zinc-300 border border-zinc-700 transition cursor-pointer">
+            Resetar Partidas
+          </button>
+          <button id="close-simulator-btn" type="button" class="w-8 h-8 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div id="sim-feedback" class="hidden mx-5 mt-4 p-3 rounded-xl text-xs font-medium border"></div>
+
+      <div id="simulator-events-list" class="p-5 overflow-y-auto space-y-4"></div>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PROTEÇÃO DE ROTA E SESSÃO DO USUÁRIO
+    // =========================================================================
+    const API_BASE_URL = 'http://localhost:3000/api/v1';
+    const USE_API = false;
+
+    const STORAGE_KEYS = {
+      SESSION: '@VirtualBet:session',
+      TOKEN: '@VirtualBet:token',
+      MATCHES: '@VirtualBet:matches_v2'
+    };
+
+    const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+    if (!currentUser || !currentUser.id) {
+      window.location.replace('login.html');
+    }
+
+    const USER_WALLET_KEY = `@VirtualBet:wallet_${currentUser.id}`;
+    const USER_TRANSACTIONS_KEY = `@VirtualBet:transactions_${currentUser.id}`;
+    const USER_BETS_KEY = `@VirtualBet:bets_${currentUser.id}`;
+
+    // Estado da aplicação
+    let categories = [];
+    let matches = [];
+    let wallet = null;
+    let userBets = [];
+    let activeCategoryId = 'ALL';
+    let selectedSlip = null;
+
+    // Elementos DOM
+    const navBalanceEl = document.getElementById('nav-balance');
+    const navUserNameEl = document.getElementById('nav-user-name');
+    const navUserEmailEl = document.getElementById('nav-user-email');
+
+    const dashBalanceEl = document.getElementById('dash-balance');
+    const dashPendingEl = document.getElementById('dash-pending');
+    const dashWonEl = document.getElementById('dash-won');
+    const dashRewardsEl = document.getElementById('dash-rewards');
+
+    const categoryFiltersEl = document.getElementById('category-filters');
+    const eventsListEl = document.getElementById('events-list');
+    const myBetsListEl = document.getElementById('my-bets-list');
+    const betsCountEl = document.getElementById('bets-count');
+
+    const slipEmptyEl = document.getElementById('slip-empty');
+    const slipActiveEl = document.getElementById('slip-active');
+    const clearSlipBtn = document.getElementById('clear-slip-btn');
+    const slipSelectionCodeEl = document.getElementById('slip-selection-code');
+    const slipOddVersionEl = document.getElementById('slip-odd-version');
+    const slipEventTitleEl = document.getElementById('slip-event-title');
+    const slipOddDescEl = document.getElementById('slip-odd-desc');
+    const slipOddValueEl = document.getElementById('slip-odd-value');
+    const slipAvailableEl = document.getElementById('slip-available-balance');
+    const betAmountInput = document.getElementById('bet-amount');
+    const slipReturnEl = document.getElementById('slip-potential-return');
+    const slipFeedbackEl = document.getElementById('slip-feedback');
+    const confirmBetBtn = document.getElementById('confirm-bet-btn');
+
+    const simulatorModal = document.getElementById('simulator-modal');
+    const simulatorEventsList = document.getElementById('simulator-events-list');
+    const simFeedbackEl = document.getElementById('sim-feedback');
+
+    // =========================================================================
+    // MOTOR DE APURAÇÃO 1X2 (Preserva zero e valida placar inteiro >= 0)
+    // =========================================================================
+    function resolveBet(match, pick) {
+      if (!['HOME', 'DRAW', 'AWAY'].includes(pick)) {
+        throw new Error('Palpite inválido.');
+      }
+      if (match.status === 'CANCELLED') return 'VOID';
+      if (match.status !== 'FINISHED') return 'PENDING';
+
+      const h = match.home_goals;
+      const a = match.away_goals;
+
+      if (
+        h == null || a == null ||
+        !Number.isInteger(h) || !Number.isInteger(a) ||
+        h < 0 || a < 0
+      ) {
+        throw new Error('Placar final inválido. Informe gols inteiros >= 0 para ambos os times.');
+      }
+
+      let result;
+      if (h > a) result = 'HOME';
+      else if (h < a) result = 'AWAY';
+      else result = 'DRAW';
+
+      return pick === result ? 'WON' : 'LOST';
+    }
+
+    function formatScore(homeGoals, awayGoals) {
+      return `${homeGoals ?? '—'} x ${awayGoals ?? '—'}`;
+    }
+
+    function formatPoints(value) {
+      return Number(value || 0).toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatDate(isoString) {
+      return new Date(isoString).toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function showSlipFeedback(message, isError) {
+      slipFeedbackEl.textContent = message;
+      slipFeedbackEl.className = `p-3 rounded-xl text-xs font-medium border ${
+        isError
+          ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+          : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+      }`;
+      slipFeedbackEl.classList.remove('hidden');
+    }
+
+    function showSimFeedback(message, isError = false) {
+      simFeedbackEl.textContent = message;
+      simFeedbackEl.className = `mx-5 mt-4 p-3 rounded-xl text-xs font-medium border ${
+        isError
+          ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+          : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+      }`;
+      simFeedbackEl.classList.remove('hidden');
+    }
+
+    function getDefaultMockData() {
+      const mockCategories = [
+        { id: 1, nome: 'Brasileirão Série A', ativo: true },
+        { id: 2, nome: 'Copa Libertadores', ativo: true },
+        { id: 3, nome: 'Champions League', ativo: true }
+      ];
+
+      const mockMatches = [
+        {
+          id: 101,
+          categoria_id: 1,
+          home_team: 'Flamengo',
+          away_team: 'Palmeiras',
+          descricao: 'Rodada 38 · Maracanã',
+          data_inicio: '2026-12-10T21:30:00Z',
+          status: 'SCHEDULED',
+          home_goals: null,
+          away_goals: null,
+          result_version: 0,
+          cotacoes: [
+            { id: 1, evento_id: 101, selection: 'HOME', codeLabel: '1', descricao: 'Flamengo', odd: 2.15, versao: 1, status: 'ACTIVE' },
+            { id: 2, evento_id: 101, selection: 'DRAW', codeLabel: 'X', descricao: 'Empate', odd: 3.30, versao: 1, status: 'ACTIVE' },
+            { id: 3, evento_id: 101, selection: 'AWAY', codeLabel: '2', descricao: 'Palmeiras', odd: 3.45, versao: 1, status: 'ACTIVE' }
+          ]
+        },
+        {
+          id: 102,
+          categoria_id: 2,
+          home_team: 'Botafogo',
+          away_team: 'River Plate',
+          descricao: 'Semifinal · Jogo de Ida',
+          data_inicio: '2026-12-10T19:00:00Z',
+          status: 'LIVE',
+          home_goals: 0,
+          away_goals: 0,
+          result_version: 0,
+          cotacoes: [
+            { id: 4, evento_id: 102, selection: 'HOME', codeLabel: '1', descricao: 'Botafogo', odd: 1.95, versao: 2, status: 'ACTIVE' },
+            { id: 5, evento_id: 102, selection: 'DRAW', codeLabel: 'X', descricao: 'Empate', odd: 3.10, versao: 2, status: 'ACTIVE' },
+            { id: 6, evento_id: 102, selection: 'AWAY', codeLabel: '2', descricao: 'River Plate', odd: 4.10, versao: 2, status: 'ACTIVE' }
+          ]
+        },
+        {
+          id: 103,
+          categoria_id: 3,
+          home_team: 'Real Madrid',
+          away_team: 'Bayern de Munique',
+          descricao: 'Fase de Liga · Santiago Bernabéu',
+          data_inicio: '2026-12-11T17:00:00Z',
+          status: 'SCHEDULED',
+          home_goals: null,
+          away_goals: null,
+          result_version: 0,
+          cotacoes: [
+            { id: 7, evento_id: 103, selection: 'HOME', codeLabel: '1', descricao: 'Real Madrid', odd: 2.05, versao: 1, status: 'ACTIVE' },
+            { id: 8, evento_id: 103, selection: 'DRAW', codeLabel: 'X', descricao: 'Empate', odd: 3.60, versao: 1, status: 'ACTIVE' },
+            { id: 9, evento_id: 103, selection: 'AWAY', codeLabel: '2', descricao: 'Bayern', odd: 3.40, versao: 1, status: 'ACTIVE' }
+          ]
+        }
+      ];
+
+      return { mockCategories, mockMatches };
+    }
+
+    function ensureUserStorage() {
+      const now = new Date().toISOString();
+      if (!localStorage.getItem(USER_WALLET_KEY)) {
+        localStorage.setItem(USER_WALLET_KEY, JSON.stringify({
+          id: currentUser.id,
+          usuario_id: currentUser.id,
+          saldo: 1000.00,
+          criado_em: now,
+          atualizado_em: now
+        }));
+      }
+
+      if (!localStorage.getItem(USER_TRANSACTIONS_KEY)) {
+        localStorage.setItem(USER_TRANSACTIONS_KEY, JSON.stringify([
+          {
+            id: 1,
+            carteira_id: currentUser.id,
+            aposta_id: null,
+            tipo: 'INITIAL_CREDIT',
+            valor: 1000.00,
+            saldo_anterior: 0.00,
+            saldo_posterior: 1000.00,
+            referencia: 'Bônus inicial de cadastro',
+            criado_em: now
+          }
+        ]));
+      }
+
+      if (!localStorage.getItem(USER_BETS_KEY)) {
+        localStorage.setItem(USER_BETS_KEY, JSON.stringify([]));
+      }
+
+      if (!localStorage.getItem(STORAGE_KEYS.MATCHES)) {
+        localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(getDefaultMockData().mockMatches));
+      }
+    }
+
+    async function fetchApi(endpoint, options = {}) {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+          ...options.headers
+        }
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+        localStorage.removeItem(STORAGE_KEYS.TOKEN);
+        window.location.replace('login.html');
+        return null;
+      }
+
+      const json = await response.json();
+      if (!response.ok || !json.success) {
+        throw new Error(json.message || 'Erro na operação.');
+      }
+      return json.data;
+    }
+
+    async function initDashboard() {
+      navUserNameEl.textContent = currentUser.nome || 'Jogador';
+      navUserEmailEl.textContent = currentUser.email || '';
+
+      if (USE_API) {
+        const [cats, rawEvents, walletData, betsData] = await Promise.all([
+          fetchApi('/categories'),
+          fetchApi('/events'),
+          fetchApi('/wallet'),
+          fetchApi('/bets')
+        ]);
+
+        categories = cats.filter(c => c.ativo);
+        wallet = walletData;
+        userBets = betsData;
+        matches = await Promise.all(
+          rawEvents.map(async ev => ({
+            ...ev,
+            cotacoes: await fetchApi(`/events/${ev.id}/odds`)
+          }))
+        );
+      } else {
+        ensureUserStorage();
+        categories = getDefaultMockData().mockCategories;
+        matches = JSON.parse(localStorage.getItem(STORAGE_KEYS.MATCHES));
+        wallet = JSON.parse(localStorage.getItem(USER_WALLET_KEY));
+        userBets = JSON.parse(localStorage.getItem(USER_BETS_KEY));
+      }
+
+      updateDashboardSummary();
+      renderCategories();
+      renderMatches();
+      renderMyBets();
+    }
+
+    function updateDashboardSummary() {
+      const formattedBalance = `${formatPoints(wallet?.saldo || 0)} pts`;
+      navBalanceEl.textContent = formattedBalance;
+      dashBalanceEl.textContent = formattedBalance;
+      slipAvailableEl.textContent = formattedBalance;
+
+      const pendingCount = userBets.filter(b => b.status === 'PENDING').length;
+      const wonBets = userBets.filter(b => b.status === 'WON');
+      const totalRewards = wonBets.reduce((acc, b) => acc + Number(b.retorno_final || 0), 0);
+
+      dashPendingEl.textContent = pendingCount;
+      dashWonEl.textContent = wonBets.length;
+      dashRewardsEl.textContent = `${formatPoints(totalRewards)} pts`;
+    }
+
+    function renderCategories() {
+      const allPill = `
+        <button type="button" data-cat="ALL" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+          activeCategoryId === 'ALL'
+            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : 'bg-zinc-900/80 text-zinc-400 border border-zinc-800 hover:text-white'
+        }">
+          Todas
+        </button>
+      `;
+
+      const catPills = categories.map(cat => `
+        <button type="button" data-cat="${cat.id}" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+          activeCategoryId === cat.id
+            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : 'bg-zinc-900/80 text-zinc-400 border border-zinc-800 hover:text-white'
+        }">
+          ${cat.nome}
+        </button>
+      `).join('');
+
+      categoryFiltersEl.innerHTML = allPill + catPills;
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.cat;
+          activeCategoryId = val === 'ALL' ? 'ALL' : Number(val);
+          renderCategories();
+          renderMatches();
+        });
+      });
+    }
+
+    function isMatchOpenForBetting(match) {
+      return ['SCHEDULED', 'LIVE', 'OPEN'].includes(match.status);
+    }
+
+    function renderMatches() {
+      const filtered = matches.filter(
+        m => activeCategoryId === 'ALL' || m.categoria_id === activeCategoryId
+      );
+
+      if (filtered.length === 0) {
+        eventsListEl.innerHTML = `
+          <div class="p-10 rounded-2xl bg-zinc-900/70 border border-zinc-800 text-center text-xs text-zinc-500">
+            Nenhuma partida disponível nesta competição.
+          </div>
+        `;
+        return;
+      }
+
+      const matchStatusMap = {
+        SCHEDULED: { label: 'Agendado',     style: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', dot: false },
+        LIVE:      { label: 'Ao Vivo',      style: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50', dot: true },
+        POSTPONED: { label: 'Adiado',       style: 'bg-amber-500/15 text-amber-300 border-amber-500/30',       dot: false },
+        SUSPENDED: { label: 'Interrompido', style: 'bg-amber-500/15 text-amber-300 border-amber-500/30',       dot: false },
+        FINISHED:  { label: 'Finalizado',   style: 'bg-zinc-800 text-zinc-300 border-zinc-700',                dot: false },
+        CANCELLED: { label: 'Cancelado',    style: 'bg-rose-500/15 text-rose-300 border-rose-500/30',          dot: false }
+      };
+
+      eventsListEl.innerHTML = filtered.map(match => {
+        const catName = categories.find(c => c.id === match.categoria_id)?.nome || 'Futebol';
+        const canBet = isMatchOpenForBetting(match);
+        const stMeta = matchStatusMap[match.status] || matchStatusMap.SCHEDULED;
+
+        let winningSelection = null;
+        if (match.status === 'FINISHED' && match.home_goals != null && match.away_goals != null) {
+          if (match.home_goals > match.away_goals) winningSelection = 'HOME';
+          else if (match.home_goals < match.away_goals) winningSelection = 'AWAY';
+          else winningSelection = 'DRAW';
+        }
+
+        const oddsButtons = (match.cotacoes || []).map(odd => {
+          const isSelected = selectedSlip?.cotacao.id === odd.id;
+          const isWinner = winningSelection === odd.selection;
+          const isDisabled = !canBet || odd.status !== 'ACTIVE';
+
+          return `
+            <button
+              type="button"
+              data-match-id="${match.id}"
+              data-odd-id="${odd.id}"
+              ${isDisabled ? 'disabled' : ''}
+              class="odd-btn flex items-center justify-between px-3.5 py-3 rounded-xl border text-left transition ${
+                isWinner
+                  ? 'bg-emerald-500/25 border-emerald-400 text-white'
+                  : isSelected
+                    ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-[0_0_20px_rgba(16,185,129,0.2)]'
+                    : 'bg-black/60 border-zinc-800 hover:border-emerald-500/50 text-zinc-200'
+              } ${isDisabled && !isWinner ? 'opacity-40 cursor-not-allowed' : ''} ${!isDisabled ? 'cursor-pointer' : ''}">
+              <div class="flex items-center gap-2 min-w-0 pr-2">
+                <span class="px-1.5 py-0.5 rounded bg-zinc-800/90 text-[10px] font-mono font-bold text-zinc-300">${odd.codeLabel}</span>
+                <span class="text-xs font-medium truncate">${isWinner ? '🏆 ' : ''}${odd.descricao}</span>
+              </div>
+              <span class="text-sm font-black text-emerald-400 tabular-nums">${Number(odd.odd).toFixed(2)}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article class="rounded-2xl p-5 sm:p-6 bg-zinc-900/75 backdrop-blur-xl border border-zinc-800/90 hover:border-emerald-500/30 transition space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs text-zinc-400">
+                <span class="font-semibold text-emerald-400">${catName}</span>
+                <span>•</span>
+                <span>${match.descricao}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-zinc-500">${formatDate(match.data_inicio)}</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${stMeta.style}">
+                  ${stMeta.dot ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>' : ''}
+                  ${stMeta.label}
+                </span>
+              </div>
+            </div>
+
+            <!-- Confronto + Placar Tabular -->
+            <div class="flex items-center justify-between gap-4 py-1">
+              <div class="flex-1 min-w-0">
+                <p class="text-base sm:text-lg font-extrabold text-white truncate">${match.home_team}</p>
+                <p class="text-[11px] text-zinc-500">Mandante (1)</p>
+              </div>
+
+              <div class="px-4 py-2 rounded-xl bg-black/75 border border-zinc-800 text-center shrink-0">
+                <span class="text-lg sm:text-xl font-black tracking-wider text-white tabular-nums">
+                  ${formatScore(match.home_goals, match.away_goals)}
+                </span>
+              </div>
+
+              <div class="flex-1 min-w-0 text-right">
+                <p class="text-base sm:text-lg font-extrabold text-white truncate">${match.away_team}</p>
+                <p class="text-[11px] text-zinc-500">Visitante (2)</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${oddsButtons}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.odd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectOdd(Number(btn.dataset.matchId), Number(btn.dataset.oddId));
+        });
+      });
+    }
+
+    function selectOdd(matchId, oddId) {
+      const match = matches.find(m => m.id === matchId);
+      const cotacao = match?.cotacoes?.find(c => c.id === oddId);
+      if (!match || !cotacao || !isMatchOpenForBetting(match)) return;
+
+      selectedSlip = { match, cotacao };
+
+      slipSelectionCodeEl.textContent = `${cotacao.codeLabel} · ${cotacao.selection}`;
+      slipOddVersionEl.textContent = cotacao.versao;
+      slipEventTitleEl.textContent = `${match.home_team} x ${match.away_team}`;
+      slipOddDescEl.textContent = cotacao.descricao;
+      slipOddValueEl.textContent = `${Number(cotacao.odd).toFixed(2)}x`;
+
+      slipFeedbackEl.classList.add('hidden');
+      slipEmptyEl.classList.add('hidden');
+      slipActiveEl.classList.remove('hidden');
+      clearSlipBtn.classList.remove('hidden');
+
+      updatePotentialReturn();
+      renderMatches();
+    }
+
+    function clearSlip() {
+      selectedSlip = null;
+      betAmountInput.value = '';
+      slipFeedbackEl.classList.add('hidden');
+      slipActiveEl.classList.add('hidden');
+      clearSlipBtn.classList.add('hidden');
+      slipEmptyEl.classList.remove('hidden');
+      renderMatches();
+    }
+
+    function updatePotentialReturn() {
+      if (!selectedSlip) return;
+      const stake = Math.max(0, Number(betAmountInput.value) || 0);
+      const potential = stake * Number(selectedSlip.cotacao.odd);
+      slipReturnEl.textContent = `${formatPoints(potential)} pts`;
+    }
+
+    function renderMyBets() {
+      betsCountEl.textContent = `${userBets.length} ${userBets.length === 1 ? 'bilhete' : 'bilhetes'}`;
+
+      if (userBets.length === 0) {
+        myBetsListEl.innerHTML = `
+          <div class="p-8 text-center text-xs text-zinc-500">
+            Você ainda não registrou nenhuma aposta nesta conta.
+          </div>
+        `;
+        return;
+      }
+
+      const statusMeta = {
+        PENDING: { label: 'Aguardando resultado', style: 'bg-zinc-800 text-zinc-300 border-zinc-700' },
+        WON:     { label: 'Aposta ganha',         style: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' },
+        LOST:    { label: 'Aposta perdida',       style: 'bg-rose-500/15 text-rose-300 border-rose-500/35' },
+        VOID:    { label: 'Aposta anulada',       style: 'bg-amber-500/15 text-amber-300 border-amber-500/35' }
+      };
+
+      myBetsListEl.innerHTML = userBets.map(bet => {
+        const st = statusMeta[bet.status] || statusMeta.PENDING;
+        const match = matches.find(m => m.id === bet.match_id);
+        const homeGoals = bet.home_goals !== undefined ? bet.home_goals : (match?.home_goals ?? null);
+        const awayGoals = bet.away_goals !== undefined ? bet.away_goals : (match?.away_goals ?? null);
+
+        return `
+          <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-black/40 transition">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono text-zinc-500">#${bet.id}</span>
+                <span class="text-sm font-bold text-white">${bet.match_title || 'Partida'}</span>
+                <span class="px-2 py-0.5 rounded bg-black/80 border border-zinc-800 text-xs font-black text-white tabular-nums">
+                  ${formatScore(homeGoals, awayGoals)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${st.style}">
+                  ${st.label}
+                </span>
+              </div>
+
+              <p class="text-xs text-zinc-400">
+                Seleção: <strong class="font-mono text-emerald-400">${bet.selection}</strong> (${bet.cotacao_descricao})
+                · Odd <strong class="text-white tabular-nums">${Number(bet.odd_registrada).toFixed(2)}</strong>
+                ${bet.result_version ? `· Apuração v${bet.result_version}` : ''}
+              </p>
+            </div>
+
+            <div class="flex sm:flex-col items-end justify-between text-right shrink-0">
+              <span class="text-xs text-zinc-400">Apostado: <strong class="text-white tabular-nums">${formatPoints(bet.valor)} pts</strong></span>
+              ${
+                bet.status === 'WON'
+                  ? `<span class="text-xs font-black text-emerald-400 tabular-nums">Pago: +${formatPoints(bet.retorno_final)} pts</span>`
+                  : bet.status === 'VOID'
+                    ? `<span class="text-xs font-semibold text-amber-300 tabular-nums">Devolvido: ${formatPoints(bet.valor)} pts</span>`
+                    : bet.status === 'LOST'
+                      ? `<span class="text-xs font-semibold text-rose-400 tabular-nums">Retorno: 0,00 pts</span>`
+                      : `<span class="text-xs font-bold text-zinc-400 tabular-nums">Retorno prev.: ${formatPoints(bet.retorno_previsto)} pts</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // REGISTRO DE APOSTA (Atualiza Carteira e Extrato do Usuário Logado)
+    // =========================================================================
+    async function handlePlaceBet() {
+      if (!selectedSlip || !wallet) return;
+
+      const valor = Number(Number(betAmountInput.value).toFixed(2));
+      if (!valor || valor <= 0) {
+        showSlipFeedback('Informe um valor virtual superior a zero.', true);
+        return;
+      }
+
+      if (valor > Number(wallet.saldo)) {
+        showSlipFeedback('Saldo insuficiente na carteira. Deposite pontos na aba Carteira.', true);
+        return;
+      }
+
+      const payload = {
+        cotacao_id: selectedSlip.cotacao.id,
+        selection: selectedSlip.cotacao.selection,
+        valor: valor,
+        versao: selectedSlip.cotacao.versao,
+        chave_idempotencia: crypto.randomUUID()
+      };
+
+      confirmBetBtn.disabled = true;
+      confirmBetBtn.textContent = 'Registrando...';
+
+      try {
+        if (USE_API) {
+          await fetchApi('/bets', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+          await initDashboard();
+        } else {
+          const saldoAnterior = Number(wallet.saldo);
+          const saldoPosterior = Number((saldoAnterior - valor).toFixed(2));
+          const betId = Math.floor(100 + Math.random() * 900);
+          const now = new Date().toISOString();
+          const matchTitle = `${selectedSlip.match.home_team} x ${selectedSlip.match.away_team}`;
+
+          wallet.saldo = saldoPosterior;
+          wallet.atualizado_em = now;
+          localStorage.setItem(USER_WALLET_KEY, JSON.stringify(wallet));
+
+          const transactions = JSON.parse(localStorage.getItem(USER_TRANSACTIONS_KEY) || '[]');
+          const nextTxId = transactions.length > 0 ? Math.max(...transactions.map(t => t.id)) + 1 : 1;
+
+          transactions.unshift({
+            id: nextTxId,
+            carteira_id: wallet.id,
+            aposta_id: betId,
+            tipo: 'BET',
+            valor: valor,
+            saldo_anterior: saldoAnterior,
+            saldo_posterior: saldoPosterior,
+            referencia: `Aposta #${betId} · ${matchTitle} [${selectedSlip.cotacao.selection}]`,
+            criado_em: now
+          });
+          localStorage.setItem(USER_TRANSACTIONS_KEY, JSON.stringify(transactions));
+
+          const newBet = {
+            id: betId,
+            match_id: selectedSlip.match.id,
+            cotacao_id: selectedSlip.cotacao.id,
+            match_title: matchTitle,
+            selection: selectedSlip.cotacao.selection,
+            cotacao_descricao: selectedSlip.cotacao.descricao,
+            valor: valor,
+            odd_registrada: Number(selectedSlip.cotacao.odd),
+            retorno_previsto: Number((valor * Number(selectedSlip.cotacao.odd)).toFixed(2)),
+            retorno_final: null,
+            home_goals: selectedSlip.match.home_goals,
+            away_goals: selectedSlip.match.away_goals,
+            result_version: null,
+            status: 'PENDING',
+            criado_em: now,
+            settled_at: null
+          };
+
+          userBets.unshift(newBet);
+          localStorage.setItem(USER_BETS_KEY, JSON.stringify(userBets));
+        }
+
+        updateDashboardSummary();
+        renderMyBets();
+        betAmountInput.value = '';
+        updatePotentialReturn();
+        showSlipFeedback(`Aposta [${selectedSlip.cotacao.selection}] registrada com sucesso!`, false);
+      } catch (err) {
+        showSlipFeedback(err.message || 'Falha ao registrar aposta.', true);
+      } finally {
+        confirmBetBtn.disabled = false;
+        confirmBetBtn.textContent = 'Confirmar Aposta';
+      }
+    }
+
+    // =========================================================================
+    // SIMULADOR DE PLACARES E APURAÇÃO 1X2
+    // =========================================================================
+    function renderSimulatorModal() {
+      simulatorEventsList.innerHTML = matches.map(match => {
+        const isLocked = ['FINISHED', 'CANCELLED'].includes(match.status);
+        const pendingCount = userBets.filter(
+          b => b.match_id === match.id && b.status === 'PENDING'
+        ).length;
+
+        return `
+          <div class="p-4 rounded-xl bg-black/60 border border-zinc-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-white">${match.home_team} x ${match.away_team}</h4>
+                <p class="text-[11px] text-zinc-400">
+                  Placar atual: <strong class="text-white tabular-nums">${formatScore(match.home_goals, match.away_goals)}</strong>
+                  · <strong class="text-emerald-400">${pendingCount} bilhete(s) pendente(s)</strong>
+                </p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-zinc-800 text-zinc-300 border border-zinc-700">
+                ${match.status}
+              </span>
+            </div>
+
+            ${
+              !isLocked
+                ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end pt-1">
+                    <div class="sm:col-span-3">
+                      <label class="block text-[10px] uppercase text-zinc-400 mb-1">${match.home_team}</label>
+                      <input type="number" id="sim-home-${match.id}" min="0" step="1" value="${match.home_goals ?? 0}"
+                        class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-white tabular-nums focus:outline-none focus:border-emerald-400" />
+                    </div>
+
+                    <div class="sm:col-span-3">
+                      <label class="block text-[10px] uppercase text-zinc-400 mb-1">${match.away_team}</label>
+                      <input type="number" id="sim-away-${match.id}" min="0" step="1" value="${match.away_goals ?? 0}"
+                        class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-white tabular-nums focus:outline-none focus:border-emerald-400" />
+                    </div>
+
+                    <div class="sm:col-span-3">
+                      <label class="block text-[10px] uppercase text-zinc-400 mb-1">Estado Oficial</label>
+                      <select id="sim-status-${match.id}" class="w-full px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:outline-none focus:border-emerald-400">
+                        <option value="FINISHED">FINISHED (Finalizar)</option>
+                        <option value="LIVE">LIVE (Ao Vivo)</option>
+                        <option value="POSTPONED">POSTPONED (Adiado)</option>
+                        <option value="SUSPENDED">SUSPENDED (Suspenso)</option>
+                        <option value="CANCELLED">CANCELLED (Anular)</option>
+                      </select>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                      <button 
+                        type="button"
+                        onclick="applyMatchSettlement(${match.id})"
+                        class="w-full py-2 px-3 rounded-xl text-xs font-bold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition cursor-pointer">
+                        Aplicar
+                      </button>
+                    </div>
+                  </div>
+                `
+                : `
+                  <p class="text-xs text-zinc-500 italic">
+                    Partida encerrada (${match.status} · v${match.result_version}). Apostas já liquidadas sem reprocessamento.
+                  </p>
+                `
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyMatchSettlement(matchId) {
+      const match = matches.find(m => m.id === matchId);
+      if (!match || ['FINISHED', 'CANCELLED'].includes(match.status)) return;
+
+      const nextStatus = document.getElementById(`sim-status-${matchId}`).value;
+      const rawHome = document.getElementById(`sim-home-${matchId}`).value;
+      const rawAway = document.getElementById(`sim-away-${matchId}`).value;
+
+      const parsedHome = rawHome === '' ? null : Number(rawHome);
+      const parsedAway = rawAway === '' ? null : Number(rawAway);
+
+      if (nextStatus === 'FINISHED') {
+        if (
+          parsedHome == null || parsedAway == null ||
+          !Number.isInteger(parsedHome) || !Number.isInteger(parsedAway) ||
+          parsedHome < 0 || parsedAway < 0
+        ) {
+          showSimFeedback('Erro: Placar inválido. Informe gols inteiros >= 0 para finalizar.', true);
+          return;
+        }
+      }
+
+      const candidateMatch = {
+        ...match,
+        status: nextStatus,
+        home_goals: ['POSTPONED', 'CANCELLED'].includes(nextStatus) ? null : parsedHome,
+        away_goals: ['POSTPONED', 'CANCELLED'].includes(nextStatus) ? null : parsedAway
+      };
+
+      const now = new Date().toISOString();
+      const nextVersion = (match.result_version || 0) + 1;
+      const transactions = JSON.parse(localStorage.getItem(USER_TRANSACTIONS_KEY) || '[]');
+
+      let wonCount = 0;
+      let lostCount = 0;
+      let voidCount = 0;
+      let totalCredited = 0;
+
+      try {
+        userBets.forEach(bet => {
+          if (bet.match_id !== matchId || bet.status !== 'PENDING') return;
+
+          const computedStatus = resolveBet(candidateMatch, bet.selection);
+          bet.home_goals = candidateMatch.home_goals;
+          bet.away_goals = candidateMatch.away_goals;
+
+          if (computedStatus === 'PENDING') return;
+
+          bet.status = computedStatus;
+          bet.settled_at = now;
+          bet.result_version = nextVersion;
+
+          const nextTxId = transactions.length > 0 ? Math.max(...transactions.map(t => t.id)) + 1 : 1;
+
+          if (computedStatus === 'WON') {
+            const reward = Number(bet.retorno_previsto);
+            const saldoAnterior = Number(wallet.saldo);
+            const saldoPosterior = Number((saldoAnterior + reward).toFixed(2));
+
+            bet.retorno_final = reward;
+            wallet.saldo = saldoPosterior;
+            wallet.atualizado_em = now;
+
+            transactions.unshift({
+              id: nextTxId,
+              carteira_id: wallet.id,
+              aposta_id: bet.id,
+              tipo: 'REWARD',
+              valor: reward,
+              saldo_anterior: saldoAnterior,
+              saldo_posterior: saldoPosterior,
+              referencia: `Premiação Aposta #${bet.id} · ${bet.match_title} (${formatScore(candidateMatch.home_goals, candidateMatch.away_goals)})`,
+              criado_em: now
+            });
+
+            wonCount++;
+            totalCredited += reward;
+          } else if (computedStatus === 'VOID') {
+            const refund = Number(bet.valor);
+            const saldoAnterior = Number(wallet.saldo);
+            const saldoPosterior = Number((saldoAnterior + refund).toFixed(2));
+
+            bet.retorno_final = refund;
+            wallet.saldo = saldoPosterior;
+            wallet.atualizado_em = now;
+
+            transactions.unshift({
+              id: nextTxId,
+              carteira_id: wallet.id,
+              aposta_id: bet.id,
+              tipo: 'REFUND',
+              valor: refund,
+              saldo_anterior: saldoAnterior,
+              saldo_posterior: saldoPosterior,
+              referencia: `Anulação (VOID) Aposta #${bet.id} · ${bet.match_title}`,
+              criado_em: now
+            });
+
+            voidCount++;
+            totalCredited += refund;
+          } else {
+            bet.retorno_final = 0;
+            lostCount++;
+          }
+        });
+      } catch (err) {
+        showSimFeedback(err.message, true);
+        return;
+      }
+
+      Object.assign(match, candidateMatch, { result_version: nextVersion });
+      if (['FINISHED', 'CANCELLED'].includes(nextStatus)) {
+        match.cotacoes.forEach(c => { c.status = 'CLOSED'; });
+      }
+
+      localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(matches));
+      localStorage.setItem(USER_WALLET_KEY, JSON.stringify(wallet));
+      localStorage.setItem(USER_TRANSACTIONS_KEY, JSON.stringify(transactions));
+      localStorage.setItem(USER_BETS_KEY, JSON.stringify(userBets));
+
+      if (selectedSlip?.match.id === matchId && !isMatchOpenForBetting(match)) {
+        clearSlip();
+      }
+
+      updateDashboardSummary();
+      renderMatches();
+      renderMyBets();
+      renderSimulatorModal();
+
+      showSimFeedback(
+        `${match.home_team} ${formatScore(match.home_goals, match.away_goals)} ${match.away_team} (${nextStatus}) · ` +
+        `Ganhas: ${wonCount} | Perdidas: ${lostCount} | Anuladas: ${voidCount}` +
+        (totalCredited > 0 ? ` · +${formatPoints(totalCredited)} pts na carteira.` : '.')
+      );
+    }
+
+    // Event Listeners
+    betAmountInput.addEventListener('input', updatePotentialReturn);
+    clearSlipBtn.addEventListener('click', clearSlip);
+    confirmBetBtn.addEventListener('click', handlePlaceBet);
+
+    document.querySelectorAll('.quick-stake').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.quick;
+        if (action === 'MAX') {
+          betAmountInput.value = Number(wallet?.saldo || 0).toFixed(2);
+        } else {
+          const current = Number(betAmountInput.value) || 0;
+          betAmountInput.value = (current + Number(action)).toFixed(2);
+        }
+        updatePotentialReturn();
+      });
+    });
+
+    document.getElementById('open-simulator-btn').addEventListener('click', () => {
+      simFeedbackEl.classList.add('hidden');
+      renderSimulatorModal();
+      simulatorModal.classList.remove('hidden');
+    });
+
+    document.getElementById('close-simulator-btn').addEventListener('click', () => {
+      simulatorModal.classList.add('hidden');
+    });
+
+    simulatorModal.addEventListener('click', (e) => {
+      if (e.target === simulatorModal) simulatorModal.classList.add('hidden');
+    });
+
+    document.getElementById('reset-sim-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.MATCHES);
+      clearSlip();
+      initDashboard().then(() => {
+        renderSimulatorModal();
+        showSimFeedback('Partidas reabertas para novos testes (saldo e histórico mantidos).');
+      });
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (USE_API) {
+        await fetchApi('/auth/logout', { method: 'POST' }).catch(() => null);
+      }
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      window.location.replace('login.html');
+    });
+
+    // Inicializar Dashboard
+    initDashboard();
+  </script>
+</body>
+</html>

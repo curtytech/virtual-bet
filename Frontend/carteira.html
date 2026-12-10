@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VirtualBet - Minha Carteira</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen relative overflow-x-hidden font-sans">
+
+  <!-- LUZES DE HOLOFOTE DO ESTÁDIO -->
+  <div class="fixed w-[520px] h-[520px] bg-emerald-500/15 rounded-full blur-3xl -bottom-32 -left-32 pointer-events-none"></div>
+  <div class="fixed w-[420px] h-[420px] bg-emerald-400/10 rounded-full blur-3xl -top-24 -right-24 pointer-events-none"></div>
+
+  <!-- NAVBAR SUPERIOR -->
+  <header class="sticky top-0 z-30 bg-zinc-950/85 backdrop-blur-xl border-b border-zinc-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-6 sm:gap-8">
+        <a href="index.html" class="text-2xl font-black tracking-tight italic">
+          VIRTUAL<span class="text-emerald-400">BET</span>
+        </a>
+
+        <nav class="flex items-center gap-1.5 sm:gap-2">
+          <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 transition">
+            Dashboard
+          </a>
+          <a href="carteira.html" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Carteira
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex flex-col text-right">
+          <span id="nav-user-name" class="text-xs font-semibold text-zinc-200">Jogador</span>
+          <span id="nav-user-email" class="text-[10px] text-zinc-500">--</span>
+        </div>
+        <button 
+          id="logout-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-300 bg-black/60 border border-zinc-800 hover:border-rose-500/50 hover:text-rose-300 transition cursor-pointer">
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!-- ALERTA GLOBAL DA API -->
+    <div id="api-error-alert" class="hidden p-4 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium"></div>
+
+    <!-- BLOCO SUPERIOR: SALDO + OPERAÇÕES DE DEPÓSITO E SAQUE -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Card de Saldo e Indicadores (7 Colunas) -->
+      <div class="lg:col-span-7 flex flex-col justify-between gap-5">
+        
+        <!-- Card Principal de Saldo -->
+        <div class="rounded-2xl p-6 sm:p-7
+                    bg-gradient-to-br from-emerald-900/45 via-zinc-900/80 to-black/90 
+                    backdrop-blur-xl border border-emerald-500/35 
+                    shadow-[0_0_50px_rgba(16,185,129,0.18)]">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              Carteira Ativa
+            </span>
+            <span class="text-xs font-mono text-zinc-400">Conta #<span id="wallet-id">--</span></span>
+          </div>
+
+          <p class="text-xs uppercase tracking-wider text-zinc-400 font-medium">Saldo Disponível</p>
+          <h1 id="wallet-balance" class="text-3xl sm:text-4xl font-black tracking-tight text-white mt-1 tabular-nums">
+            0,00 <span class="text-lg font-bold text-emerald-400">pts</span>
+          </h1>
+
+          <div class="mt-6 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+            <span>Ambiente Simulado · Operações Instantâneas</span>
+            <span>Atualizado: <strong id="wallet-updated" class="text-zinc-200 font-medium">--</strong></span>
+          </div>
+        </div>
+
+        <!-- Mini Cards de Resumo Financeiro -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl p-4 bg-zinc-900/75 border border-zinc-800/90">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Depositado</span>
+            <p id="kpi-deposit" class="text-base sm:text-lg font-black text-emerald-400 mt-1 tabular-nums">0,00</p>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-zinc-900/75 border border-zinc-800/90">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Sacado</span>
+            <p id="kpi-withdraw" class="text-base sm:text-lg font-black text-amber-300 mt-1 tabular-nums">0,00</p>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-zinc-900/75 border border-zinc-800/90">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Apostado</span>
+            <p id="kpi-bet" class="text-base sm:text-lg font-black text-rose-400 mt-1 tabular-nums">0,00</p>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-zinc-900/75 border border-zinc-800/90">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Premiações</span>
+            <p id="kpi-reward" class="text-base sm:text-lg font-black text-emerald-300 mt-1 tabular-nums">0,00</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Card de Movimentação: Depósito & Saque (5 Colunas) -->
+      <div class="lg:col-span-5 rounded-2xl p-6 bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/90 flex flex-col justify-between">
+        <div>
+          <!-- Abas Depósito / Saque -->
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/70 border border-zinc-800 mb-5">
+            <button 
+              type="button" 
+              id="tab-deposit"
+              class="py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition cursor-pointer">
+              + Depositar
+            </button>
+            <button 
+              type="button" 
+              id="tab-withdraw"
+              class="py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition cursor-pointer">
+              - Sacar
+            </button>
+          </div>
+
+          <form id="wallet-op-form" class="space-y-4" novalidate>
+            <!-- Método / Canal -->
+            <div>
+              <label for="op-method" class="block text-xs font-medium uppercase tracking-wider text-zinc-300 mb-1.5">
+                Método de Operação
+              </label>
+              <select 
+                id="op-method"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-zinc-800 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-400 transition">
+                <option value="PIX Instantâneo (Simulado)">PIX Instantâneo (Simulado)</option>
+                <option value="Transferência Bancária (TED)">Transferência Bancária (TED)</option>
+                <option value="Recarga de Pontos Virtuais">Recarga de Pontos Virtuais</option>
+              </select>
+            </div>
+
+            <!-- Valor -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="op-amount" class="text-xs font-medium uppercase tracking-wider text-zinc-300">
+                  Valor (Pontos)
+                </label>
+                <span id="op-limit-hint" class="text-[11px] text-zinc-400">Mínimo: 1,00 pt</span>
+              </div>
+
+              <input 
+                type="number" 
+                id="op-amount" 
+                min="1" 
+                step="0.01"
+                placeholder="0.00"
+                class="w-full px-4 py-3 rounded-xl bg-black/60 border border-zinc-800 text-white font-bold text-base tabular-nums
+                       focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+              />
+
+              <!-- Atalhos de Valor -->
+              <div class="grid grid-cols-4 gap-1.5 mt-2">
+                <button type="button" data-preset="25" class="preset-btn py-1.5 rounded-lg bg-black/60 border border-zinc-800 hover:border-emerald-500/40 text-xs font-semibold text-zinc-300 transition cursor-pointer">+25</button>
+                <button type="button" data-preset="50" class="preset-btn py-1.5 rounded-lg bg-black/60 border border-zinc-800 hover:border-emerald-500/40 text-xs font-semibold text-zinc-300 transition cursor-pointer">+50</button>
+                <button type="button" data-preset="100" class="preset-btn py-1.5 rounded-lg bg-black/60 border border-zinc-800 hover:border-emerald-500/40 text-xs font-semibold text-zinc-300 transition cursor-pointer">+100</button>
+                <button type="button" data-preset="500" class="preset-btn py-1.5 rounded-lg bg-black/60 border border-zinc-800 hover:border-emerald-500/40 text-xs font-semibold text-zinc-300 transition cursor-pointer">+500</button>
+              </div>
+            </div>
+
+            <!-- Feedback da Operação -->
+            <div id="op-feedback" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+
+            <!-- Botão de Envio -->
+            <button 
+              id="op-submit-btn"
+              type="submit"
+              class="w-full py-3.5 px-4 rounded-xl font-bold uppercase tracking-wide text-zinc-950 bg-gradient-to-r from-emerald-400 to-green-500 
+                     hover:from-emerald-300 hover:to-green-400 shadow-lg shadow-emerald-500/25 
+                     active:scale-[0.99] transition cursor-pointer">
+              Confirmar Depósito
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- EXTRATO E HISTÓRICO COMPLETO DE MOVIMENTAÇÕES -->
+    <section class="rounded-2xl bg-zinc-900/75 backdrop-blur-xl border border-zinc-800/90 overflow-hidden">
+      
+      <!-- Cabeçalho, Busca e Filtros -->
+      <div class="p-6 border-b border-zinc-800/80 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Histórico de Transações</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Extrato auditável de depósitos, saques, apostas e premiações</p>
+          </div>
+
+          <!-- Busca por Referência ou ID -->
+          <div class="w-full md:w-72">
+            <input 
+              type="search" 
+              id="tx-search"
+              placeholder="Buscar por descrição ou #ID..."
+              class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Filtros por Tipo de Movimentação -->
+        <div id="filter-group" class="flex flex-wrap gap-2">
+          <button type="button" data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition cursor-pointer">
+            Todas
+          </button>
+          <button type="button" data-filter="DEPOSIT" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-black/60 text-zinc-400 border border-zinc-800 hover:text-white transition cursor-pointer">
+            Depósitos
+          </button>
+          <button type="button" data-filter="WITHDRAW" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-black/60 text-zinc-400 border border-zinc-800 hover:text-white transition cursor-pointer">
+            Saques
+          </button>
+          <button type="button" data-filter="BET" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-black/60 text-zinc-400 border border-zinc-800 hover:text-white transition cursor-pointer">
+            Apostas
+          </button>
+          <button type="button" data-filter="REWARD" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-black/60 text-zinc-400 border border-zinc-800 hover:text-white transition cursor-pointer">
+            Premiações
+          </button>
+          <button type="button" data-filter="REFUND" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-black/60 text-zinc-400 border border-zinc-800 hover:text-white transition cursor-pointer">
+            Reembolsos
+          </button>
+          <button type="button" data-filter="INITIAL_CREDIT" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-black/60 text-zinc-400 border border-zinc-800 hover:text-white transition cursor-pointer">
+            Crédito Inicial
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabela Responsiva -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-black/50 border-b border-zinc-800/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              <th class="py-3.5 px-5">Data / Hora</th>
+              <th class="py-3.5 px-5">Tipo</th>
+              <th class="py-3.5 px-5">Referência</th>
+              <th class="py-3.5 px-5">Valor</th>
+              <th class="py-3.5 px-5">Saldo Anterior</th>
+              <th class="py-3.5 px-5">Saldo Posterior</th>
+              <th class="py-3.5 px-5 text-right">Comprovante</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-body" class="divide-y divide-zinc-800/60 text-sm"></tbody>
+        </table>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MODAL DE COMPROVANTE DA TRANSAÇÃO -->
+  <div id="tx-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl p-6 bg-zinc-900 border border-emerald-500/35 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">VirtualBet · Registro Auditável</span>
+          <h3 class="text-base font-bold text-white">Comprovante de Movimentação</h3>
+        </div>
+        <button id="close-modal-btn" type="button" class="w-8 h-8 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="tx-modal-content" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PROTEÇÃO DE ROTA E SESSÃO DO USUÁRIO
+    // =========================================================================
+    const API_BASE_URL = 'http://localhost:3000/api/v1';
+    const USE_API = false;
+
+    const STORAGE_KEYS = {
+      SESSION: '@VirtualBet:session',
+      TOKEN: '@VirtualBet:token'
+    };
+
+    const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+    if (!currentUser || !currentUser.id) {
+      window.location.href = 'login.html';
+    }
+
+    const USER_WALLET_KEY = `@VirtualBet:wallet_${currentUser.id}`;
+    const USER_TRANSACTIONS_KEY = `@VirtualBet:transactions_${currentUser.id}`;
+
+    // Estado da tela
+    let currentWallet = null;
+    let allTransactions = [];
+    let activeFilter = 'ALL';
+    let searchQuery = '';
+    let currentOperation = 'DEPOSIT'; // 'DEPOSIT' | 'WITHDRAW'
+
+    // Elementos DOM
+    const navUserName = document.getElementById('nav-user-name');
+    const navUserEmail = document.getElementById('nav-user-email');
+    const walletIdEl = document.getElementById('wallet-id');
+    const walletBalanceEl = document.getElementById('wallet-balance');
+    const walletUpdatedEl = document.getElementById('wallet-updated');
+
+    const kpiDepositEl = document.getElementById('kpi-deposit');
+    const kpiWithdrawEl = document.getElementById('kpi-withdraw');
+    const kpiBetEl = document.getElementById('kpi-bet');
+    const kpiRewardEl = document.getElementById('kpi-reward');
+
+    const tabDepositBtn = document.getElementById('tab-deposit');
+    const tabWithdrawBtn = document.getElementById('tab-withdraw');
+    const opForm = document.getElementById('wallet-op-form');
+    const opMethodSelect = document.getElementById('op-method');
+    const opAmountInput = document.getElementById('op-amount');
+    const opLimitHint = document.getElementById('op-limit-hint');
+    const opFeedback = document.getElementById('op-feedback');
+    const opSubmitBtn = document.getElementById('op-submit-btn');
+
+    const txSearchInput = document.getElementById('tx-search');
+    const transactionsBody = document.getElementById('transactions-body');
+    const apiErrorAlert = document.getElementById('api-error-alert');
+    const txModal = document.getElementById('tx-modal');
+    const txModalContent = document.getElementById('tx-modal-content');
+
+    // Helpers
+    function formatPoints(value) {
+      return Number(value || 0).toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatDate(isoString) {
+      if (!isoString) return '--';
+      return new Date(isoString).toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function showGlobalError(msg) {
+      apiErrorAlert.textContent = msg;
+      apiErrorAlert.classList.remove('hidden');
+    }
+
+    function showOpFeedback(msg, isError = false) {
+      opFeedback.textContent = msg;
+      opFeedback.className = `p-3 rounded-xl text-xs font-medium border ${
+        isError
+          ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+          : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+      }`;
+      opFeedback.classList.remove('hidden');
+    }
+
+    // Garante inicialização da carteira do usuário caso não exista
+    function ensureUserWalletData() {
+      const now = new Date().toISOString();
+      if (!localStorage.getItem(USER_WALLET_KEY)) {
+        localStorage.setItem(USER_WALLET_KEY, JSON.stringify({
+          id: currentUser.id,
+          usuario_id: currentUser.id,
+          saldo: 1000.00,
+          criado_em: now,
+          atualizado_em: now
+        }));
+      }
+
+      if (!localStorage.getItem(USER_TRANSACTIONS_KEY)) {
+        localStorage.setItem(USER_TRANSACTIONS_KEY, JSON.stringify([
+          {
+            id: 1,
+            carteira_id: currentUser.id,
+            aposta_id: null,
+            tipo: 'INITIAL_CREDIT',
+            valor: 1000.00,
+            saldo_anterior: 0.00,
+            saldo_posterior: 1000.00,
+            referencia: 'Bônus inicial de cadastro',
+            criado_em: now
+          }
+        ]));
+      }
+    }
+
+    // Camada HTTP padrão
+    async function fetchApi(endpoint, options = {}) {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+          ...options.headers
+        }
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+        localStorage.removeItem(STORAGE_KEYS.TOKEN);
+        window.location.href = 'login.html';
+        return null;
+      }
+
+      const json = await response.json();
+      if (!response.ok || !json.success) {
+        throw new Error(json.message || 'Erro ao comunicar com o servidor.');
+      }
+      return json.data;
+    }
+
+    // Carregar Carteira e Histórico
+    async function loadWalletData() {
+      navUserName.textContent = currentUser.nome || 'Jogador';
+      navUserEmail.textContent = currentUser.email || '';
+
+      try {
+        if (USE_API) {
+          currentWallet = await fetchApi('/wallet');
+          allTransactions = await fetchApi('/wallet/transactions');
+        } else {
+          ensureUserWalletData();
+          currentWallet = JSON.parse(localStorage.getItem(USER_WALLET_KEY));
+          allTransactions = JSON.parse(localStorage.getItem(USER_TRANSACTIONS_KEY));
+        }
+
+        renderWalletSummary();
+        renderTransactions();
+      } catch (err) {
+        showGlobalError(err.message);
+      }
+    }
+
+    function renderWalletSummary() {
+      if (!currentWallet) return;
+
+      walletIdEl.textContent = currentWallet.id;
+      walletBalanceEl.innerHTML = `${formatPoints(currentWallet.saldo)} <span class="text-lg font-bold text-emerald-400">pts</span>`;
+      walletUpdatedEl.textContent = formatDate(currentWallet.atualizado_em);
+
+      if (currentOperation === 'WITHDRAW') {
+        opLimitHint.textContent = `Disponível: ${formatPoints(currentWallet.saldo)} pts`;
+      }
+
+      const sumByType = (type) => allTransactions
+        .filter(tx => tx.tipo === type)
+        .reduce((acc, tx) => acc + Number(tx.valor), 0);
+
+      kpiDepositEl.textContent = `${formatPoints(sumByType('DEPOSIT'))} pts`;
+      kpiWithdrawEl.textContent = `${formatPoints(sumByType('WITHDRAW'))} pts`;
+      kpiBetEl.textContent = `${formatPoints(sumByType('BET'))} pts`;
+      kpiRewardEl.textContent = `${formatPoints(sumByType('REWARD'))} pts`;
+    }
+
+    function renderTransactions() {
+      const filtered = allTransactions.filter(tx => {
+        const matchesType = activeFilter === 'ALL' || tx.tipo === activeFilter;
+        const q = searchQuery.toLowerCase();
+        const matchesSearch = !q ||
+          tx.referencia.toLowerCase().includes(q) ||
+          String(tx.id).includes(q);
+        return matchesType && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        transactionsBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-zinc-500 text-xs">
+              Nenhuma movimentação encontrada para os filtros aplicados.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const typeConfig = {
+        DEPOSIT:        { label: 'Depósito',        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', sign: '+', color: 'text-emerald-400' },
+        WITHDRAW:       { label: 'Saque',           badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',       sign: '-', color: 'text-amber-300' },
+        INITIAL_CREDIT: { label: 'Crédito Inicial', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', sign: '+', color: 'text-emerald-400' },
+        REWARD:         { label: 'Premiação',       badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', sign: '+', color: 'text-emerald-400' },
+        BET:            { label: 'Aposta',          badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',          sign: '-', color: 'text-rose-400' },
+        REFUND:         { label: 'Reembolso',       badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',             sign: '+', color: 'text-sky-300' }
+      };
+
+      transactionsBody.innerHTML = filtered.map(tx => {
+        const cfg = typeConfig[tx.tipo] || typeConfig.INITIAL_CREDIT;
+        return `
+          <tr class="hover:bg-black/40 transition">
+            <td class="py-3.5 px-5 text-xs text-zinc-400 whitespace-nowrap">${formatDate(tx.criado_em)}</td>
+            <td class="py-3.5 px-5 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${cfg.badge}">
+                ${cfg.label}
+              </span>
+            </td>
+            <td class="py-3.5 px-5 text-xs text-zinc-200">${tx.referencia}</td>
+            <td class="py-3.5 px-5 text-xs font-bold whitespace-nowrap tabular-nums ${cfg.color}">
+              ${cfg.sign} ${formatPoints(tx.valor)} pts
+            </td>
+            <td class="py-3.5 px-5 text-xs text-zinc-400 whitespace-nowrap tabular-nums">${formatPoints(tx.saldo_anterior)} pts</td>
+            <td class="py-3.5 px-5 text-xs font-semibold text-white whitespace-nowrap tabular-nums">${formatPoints(tx.saldo_posterior)} pts</td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              <button 
+                type="button"
+                onclick="openTransactionDetail(${tx.id})"
+                class="text-xs text-emerald-400 hover:underline font-medium cursor-pointer">
+                Ver
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Alternar Aba Depósito / Saque
+    function setOperationMode(mode) {
+      currentOperation = mode;
+      opFeedback.classList.add('hidden');
+      opAmountInput.value = '';
+
+      if (mode === 'DEPOSIT') {
+        tabDepositBtn.className = 'py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition cursor-pointer';
+        tabWithdrawBtn.className = 'py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition cursor-pointer';
+        opLimitHint.textContent = 'Mínimo: 1,00 pt';
+        opSubmitBtn.textContent = 'Confirmar Depósito';
+        opSubmitBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold uppercase tracking-wide text-zinc-950 bg-gradient-to-r from-emerald-400 to-green-500 hover:from-emerald-300 hover:to-green-400 shadow-lg shadow-emerald-500/25 active:scale-[0.99] transition cursor-pointer';
+      } else {
+        tabWithdrawBtn.className = 'py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 transition cursor-pointer';
+        tabDepositBtn.className = 'py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition cursor-pointer';
+        opLimitHint.textContent = `Disponível: ${formatPoints(currentWallet?.saldo || 0)} pts`;
+        opSubmitBtn.textContent = 'Confirmar Saque';
+        opSubmitBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold uppercase tracking-wide text-zinc-950 bg-gradient-to-r from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 shadow-lg shadow-amber-500/20 active:scale-[0.99] transition cursor-pointer';
+      }
+    }
+
+    // Executar Depósito ou Saque
+    async function handleWalletOperation(event) {
+      event.preventDefault();
+      if (!currentWallet) return;
+
+      const valor = Number(Number(opAmountInput.value).toFixed(2));
+      const metodo = opMethodSelect.value;
+
+      if (!valor || valor < 1) {
+        showOpFeedback('Informe um valor válido a partir de 1,00 pt.', true);
+        return;
+      }
+
+      if (currentOperation === 'WITHDRAW' && valor > Number(currentWallet.saldo)) {
+        showOpFeedback('Saldo insuficiente para realizar este saque.', true);
+        return;
+      }
+
+      opSubmitBtn.disabled = true;
+      opSubmitBtn.textContent = 'Processando...';
+
+      try {
+        if (USE_API) {
+          const endpoint = currentOperation === 'DEPOSIT' ? '/wallet/deposit' : '/wallet/withdraw';
+          await fetchApi(endpoint, {
+            method: 'POST',
+            body: JSON.stringify({
+              valor,
+              metodo,
+              chave_idempotencia: crypto.randomUUID()
+            })
+          });
+          await loadWalletData();
+        } else {
+          const saldoAnterior = Number(currentWallet.saldo);
+          const saldoPosterior = currentOperation === 'DEPOSIT'
+            ? Number((saldoAnterior + valor).toFixed(2))
+            : Number((saldoAnterior - valor).toFixed(2));
+
+          const now = new Date().toISOString();
+          currentWallet.saldo = saldoPosterior;
+          currentWallet.atualizado_em = now;
+
+          const newTx = {
+            id: allTransactions.length > 0 ? Math.max(...allTransactions.map(t => t.id)) + 1 : 1,
+            carteira_id: currentWallet.id,
+            aposta_id: null,
+            tipo: currentOperation,
+            valor: valor,
+            saldo_anterior: saldoAnterior,
+            saldo_posterior: saldoPosterior,
+            referencia: `${currentOperation === 'DEPOSIT' ? 'Depósito' : 'Saque'} via ${metodo}`,
+            criado_em: now
+          };
+
+          allTransactions.unshift(newTx);
+
+          localStorage.setItem(USER_WALLET_KEY, JSON.stringify(currentWallet));
+          localStorage.setItem(USER_TRANSACTIONS_KEY, JSON.stringify(allTransactions));
+
+          renderWalletSummary();
+          renderTransactions();
+        }
+
+        opAmountInput.value = '';
+        showOpFeedback(
+          currentOperation === 'DEPOSIT'
+            ? `Depósito de ${formatPoints(valor)} pts creditado com sucesso!`
+            : `Saque de ${formatPoints(valor)} pts processado com sucesso!`,
+          false
+        );
+      } catch (err) {
+        showOpFeedback(err.message || 'Falha ao processar operação.', true);
+      } finally {
+        opSubmitBtn.disabled = false;
+        opSubmitBtn.textContent = currentOperation === 'DEPOSIT' ? 'Confirmar Depósito' : 'Confirmar Saque';
+      }
+    }
+
+    // Modal de Comprovante
+    async function openTransactionDetail(txId) {
+      let tx = allTransactions.find(item => item.id === txId);
+      if (USE_API) {
+        try {
+          tx = await fetchApi(`/wallet/transactions/${txId}`);
+        } catch (err) {
+          showGlobalError(err.message);
+          return;
+        }
+      }
+      if (!tx) return;
+
+      txModalContent.innerHTML = `
+        <div class="flex justify-between py-1.5 border-b border-zinc-800/70">
+          <span class="text-zinc-400">Protocolo / ID</span>
+          <span class="font-mono text-white">#${tx.id}</span>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-zinc-800/70">
+          <span class="text-zinc-400">Titular</span>
+          <span class="text-zinc-200">${currentUser.nome}</span>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-zinc-800/70">
+          <span class="text-zinc-400">Data / Hora</span>
+          <span class="text-zinc-200">${formatDate(tx.criado_em)}</span>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-zinc-800/70">
+          <span class="text-zinc-400">Tipo de Operação</span>
+          <span class="font-semibold text-emerald-300">${tx.tipo}</span>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-zinc-800/70">
+          <span class="text-zinc-400">Valor Movimentado</span>
+          <span class="font-bold text-white tabular-nums">${formatPoints(tx.valor)} pts</span>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-zinc-800/70">
+          <span class="text-zinc-400">Saldo Anterior → Posterior</span>
+          <span class="text-zinc-200 tabular-nums">${formatPoints(tx.saldo_anterior)} → ${formatPoints(tx.saldo_posterior)} pts</span>
+        </div>
+        <div class="pt-1.5">
+          <span class="text-zinc-400 block mb-1">Descrição / Canal</span>
+          <p class="p-2.5 rounded-xl bg-black/60 border border-zinc-800 text-zinc-200">${tx.referencia}</p>
+        </div>
+      `;
+      txModal.classList.remove('hidden');
+    }
+
+    // Event Listeners
+    tabDepositBtn.addEventListener('click', () => setOperationMode('DEPOSIT'));
+    tabWithdrawBtn.addEventListener('click', () => setOperationMode('WITHDRAW'));
+    opForm.addEventListener('submit', handleWalletOperation);
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const add = Number(btn.dataset.preset) || 0;
+        const current = Number(opAmountInput.value) || 0;
+        opAmountInput.value = (current + add).toFixed(2);
+      });
+    });
+
+    txSearchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderTransactions();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-black/60 text-zinc-400 border border-zinc-800 hover:text-white transition cursor-pointer';
+        });
+        btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition cursor-pointer';
+        renderTransactions();
+      });
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => txModal.classList.add('hidden'));
+    txModal.addEventListener('click', (e) => {
+      if (e.target === txModal) txModal.classList.add('hidden');
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (USE_API) {
+        await fetchApi('/auth/logout', { method: 'POST' }).catch(() => null);
+      }
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      window.location.href = 'login.html';
+    });
+
+    // Inicializar
+    loadWalletData();
+  </script>
+</body>
+</html>

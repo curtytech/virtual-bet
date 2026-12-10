@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VirtualBet - Criar Conta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen flex items-center justify-center p-4 relative overflow-hidden font-sans">
+
+  <!-- 1. LINHAS DE CAMPO DE FUTEBOL EM TELA CHEIA -->
+  <div class="absolute inset-0 pointer-events-none p-3 sm:p-5 opacity-35">
+    <svg viewBox="0 0 1200 700" preserveAspectRatio="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="1196" height="696" fill="none" stroke="#10b981" stroke-width="2.5" />
+      <line x1="600" y1="2" x2="600" y2="698" stroke="#10b981" stroke-width="2" />
+      <ellipse cx="600" cy="350" rx="105" ry="115" fill="none" stroke="#10b981" stroke-width="2" />
+      <circle cx="600" cy="350" r="5" fill="#10b981" />
+
+      <!-- Lado Esquerdo -->
+      <rect x="2" y="145" width="185" height="410" fill="none" stroke="#10b981" stroke-width="2" />
+      <rect x="2" y="255" width="68" height="190" fill="none" stroke="#10b981" stroke-width="2" />
+      <circle cx="125" cy="350" r="4.5" fill="#10b981" />
+      <path d="M 187 275 A 85 92 0 0 1 187 425" fill="none" stroke="#10b981" stroke-width="2" />
+
+      <!-- Lado Direito -->
+      <rect x="1013" y="145" width="185" height="410" fill="none" stroke="#10b981" stroke-width="2" />
+      <rect x="1130" y="255" width="68" height="190" fill="none" stroke="#10b981" stroke-width="2" />
+      <circle cx="1075" cy="350" r="4.5" fill="#10b981" />
+      <path d="M 1013 275 A 85 92 0 0 0 1013 425" fill="none" stroke="#10b981" stroke-width="2" />
+
+      <!-- Arcos de Escanteio -->
+      <path d="M 2 32 A 30 30 0 0 0 32 2" fill="none" stroke="#10b981" stroke-width="2" />
+      <path d="M 32 698 A 30 30 0 0 0 2 668" fill="none" stroke="#10b981" stroke-width="2" />
+      <path d="M 1168 2 A 30 30 0 0 0 1198 32" fill="none" stroke="#10b981" stroke-width="2" />
+      <path d="M 1198 668 A 30 30 0 0 0 1168 698" fill="none" stroke="#10b981" stroke-width="2" />
+    </svg>
+  </div>
+
+  <!-- 2. LUZES DE HOLOFOTE DO ESTÁDIO -->
+  <div class="absolute w-[520px] h-[520px] bg-emerald-500/20 rounded-full blur-3xl -bottom-32 -left-32 pointer-events-none"></div>
+  <div class="absolute w-[420px] h-[420px] bg-emerald-400/15 rounded-full blur-3xl -top-24 -right-24 pointer-events-none"></div>
+
+  <!-- CARD CENTRAL TRANSLÚCIDO -->
+  <main class="relative z-10 w-full max-w-md rounded-2xl p-8 
+               bg-gradient-to-br from-emerald-900/45 via-zinc-900/80 to-black/90 
+               backdrop-blur-xl border border-emerald-500/35 
+               shadow-[0_0_50px_rgba(16,185,129,0.2)]">
+
+    <!-- Badge Esportivo -->
+    <div class="flex justify-center mb-4">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+        Novo Jogador
+      </span>
+    </div>
+
+    <!-- Cabeçalho / Logo -->
+    <div class="text-center mb-7">
+      <h1 class="text-3xl font-black tracking-tight italic">
+        VIRTUAL<span class="text-emerald-400">BET</span>
+      </h1>
+      <p class="text-zinc-400 text-sm mt-1">Crie sua conta grátis e comece a jogar</p>
+    </div>
+
+    <!-- Alerta de Sucesso -->
+    <div id="success-alert" class="hidden mb-5 p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs text-center font-medium">
+      Cadastro validado com sucesso! Redirecionando para a arena...
+    </div>
+
+    <!-- Alerta de Erro Geral -->
+    <div id="error-alert" class="hidden mb-5 p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs text-center font-medium"></div>
+
+    <!-- Formulário de Cadastro -->
+    <form id="register-form" class="space-y-4" novalidate>
+      
+      <!-- Campo Nome Completo -->
+      <div>
+        <label for="fullname" class="block text-xs font-medium uppercase tracking-wider text-zinc-300 mb-1.5">
+          Nome Completo
+        </label>
+        <input 
+          type="text" 
+          id="fullname" 
+          placeholder="Ex: Carlos Eduardo Silva"
+          class="w-full px-4 py-3 rounded-xl bg-black/60 border border-zinc-800 text-white placeholder-zinc-500 
+                 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+        />
+        <p id="fullname-error" class="hidden text-rose-400 text-xs mt-1.5"></p>
+      </div>
+
+      <!-- Campo E-mail -->
+      <div>
+        <label for="email" class="block text-xs font-medium uppercase tracking-wider text-zinc-300 mb-1.5">
+          E-mail
+        </label>
+        <input 
+          type="email" 
+          id="email" 
+          placeholder="seu@email.com"
+          class="w-full px-4 py-3 rounded-xl bg-black/60 border border-zinc-800 text-white placeholder-zinc-500 
+                 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+        />
+        <p id="email-error" class="hidden text-rose-400 text-xs mt-1.5"></p>
+      </div>
+
+      <!-- Campo Senha -->
+      <div>
+        <label for="password" class="block text-xs font-medium uppercase tracking-wider text-zinc-300 mb-1.5">
+          Senha
+        </label>
+        <div class="relative">
+          <input 
+            type="password" 
+            id="password" 
+            placeholder="Mínimo 8 caracteres"
+            class="w-full px-4 py-3 pr-11 rounded-xl bg-black/60 border border-zinc-800 text-white placeholder-zinc-500 
+                   focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+          />
+          <button 
+            type="button" 
+            id="toggle-password"
+            aria-label="Mostrar senha"
+            class="absolute inset-y-0 right-3 flex items-center text-zinc-400 hover:text-emerald-400 transition cursor-pointer"
+          >
+            <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </button>
+        </div>
+        
+        <!-- Barra de Força da Senha -->
+        <div class="flex gap-1.5 mt-2">
+          <div id="strength-1" class="h-1 flex-1 rounded-full bg-zinc-800 transition-colors"></div>
+          <div id="strength-2" class="h-1 flex-1 rounded-full bg-zinc-800 transition-colors"></div>
+          <div id="strength-3" class="h-1 flex-1 rounded-full bg-zinc-800 transition-colors"></div>
+        </div>
+        <p id="password-error" class="hidden text-rose-400 text-xs mt-1.5"></p>
+      </div>
+
+      <!-- Botão Principal -->
+      <button 
+        type="submit"
+        id="submit-btn"
+        class="w-full mt-2 py-3.5 px-4 rounded-xl font-bold uppercase tracking-wide text-zinc-950 bg-gradient-to-r from-emerald-400 to-green-500 
+               hover:from-emerald-300 hover:to-green-400 shadow-lg shadow-emerald-500/25 
+               active:scale-[0.99] transition cursor-pointer">
+        Criar Minha Conta
+      </button>
+
+    </form>
+
+    <!-- Rodapé do Card -->
+    <div class="mt-6 pt-5 border-t border-zinc-800/80 text-center">
+      <p class="text-sm text-zinc-400">
+        Já possui uma conta? 
+        <a href="login.html" class="text-emerald-400 font-semibold hover:underline">
+          Entrar agora
+        </a>
+      </p>
+    </div>
+
+  </main>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:3000/api/v1';
+    const USE_API = false;
+
+    const STORAGE_KEYS = {
+      USERS: '@VirtualBet:users',
+      SESSION: '@VirtualBet:session',
+      TOKEN: '@VirtualBet:token'
+    };
+
+    // Se já estiver logado, vai direto para o dashboard
+    if (localStorage.getItem(STORAGE_KEYS.SESSION)) {
+      window.location.href = 'index.html';
+    }
+
+    const form = document.getElementById('register-form');
+    const fullnameInput = document.getElementById('fullname');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const togglePasswordBtn = document.getElementById('toggle-password');
+    const successAlert = document.getElementById('success-alert');
+    const errorAlert = document.getElementById('error-alert');
+    const submitBtn = document.getElementById('submit-btn');
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+    });
+
+    function setFieldError(input, errorElementId, message) {
+      const errorEl = document.getElementById(errorElementId);
+      if (message) {
+        errorEl.textContent = message;
+        errorEl.classList.remove('hidden');
+        input.classList.remove('border-zinc-800', 'focus:border-emerald-400', 'focus:ring-emerald-400');
+        input.classList.add('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500');
+        return false;
+      } else {
+        errorEl.classList.add('hidden');
+        input.classList.remove('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500');
+        input.classList.add('border-zinc-800', 'focus:border-emerald-400', 'focus:ring-emerald-400');
+        return true;
+      }
+    }
+
+    function validateFullname() {
+      const value = fullnameInput.value.trim();
+      const parts = value.split(/\s+/).filter(Boolean);
+      if (!value) {
+        return setFieldError(fullnameInput, 'fullname-error', 'Informe seu nome completo.');
+      }
+      if (parts.length < 2 || parts[1].length < 2) {
+        return setFieldError(fullnameInput, 'fullname-error', 'Digite pelo menos seu nome e sobrenome.');
+      }
+      return setFieldError(fullnameInput, 'fullname-error', '');
+    }
+
+    function validateEmail() {
+      const value = emailInput.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!value) {
+        return setFieldError(emailInput, 'email-error', 'O e-mail é obrigatório.');
+      }
+      if (!emailRegex.test(value)) {
+        return setFieldError(emailInput, 'email-error', 'Insira um endereço de e-mail válido.');
+      }
+      return setFieldError(emailInput, 'email-error', '');
+    }
+
+    function updatePasswordStrength(value) {
+      const bars = [
+        document.getElementById('strength-1'),
+        document.getElementById('strength-2'),
+        document.getElementById('strength-3')
+      ];
+      
+      let score = 0;
+      if (value.length >= 8) score++;
+      if (/[A-Z]/.test(value) && /[0-9]/.test(value)) score++;
+      if (/[^A-Za-z0-9]/.test(value) && value.length >= 10) score++;
+
+      const colors = ['bg-rose-500', 'bg-amber-400', 'bg-emerald-400'];
+      bars.forEach((bar, index) => {
+        bar.className = 'h-1 flex-1 rounded-full transition-colors ' + 
+          (value.length > 0 && index < Math.max(1, score) ? colors[Math.max(0, score - 1)] : 'bg-zinc-800');
+      });
+    }
+
+    function validatePassword() {
+      const value = passwordInput.value;
+      updatePasswordStrength(value);
+
+      if (!value) {
+        return setFieldError(passwordInput, 'password-error', 'Crie uma senha para sua conta.');
+      }
+      if (value.length < 8) {
+        return setFieldError(passwordInput, 'password-error', 'A senha deve ter no mínimo 8 caracteres.');
+      }
+      if (!/(?=.*[A-Za-z])(?=.*\d)/.test(value)) {
+        return setFieldError(passwordInput, 'password-error', 'Inclua pelo menos uma letra e um número.');
+      }
+      return setFieldError(passwordInput, 'password-error', '');
+    }
+
+    fullnameInput.addEventListener('blur', validateFullname);
+    emailInput.addEventListener('blur', validateEmail);
+    passwordInput.addEventListener('input', validatePassword);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      successAlert.classList.add('hidden');
+      errorAlert.classList.add('hidden');
+
+      const isNameValid = validateFullname();
+      const isEmailValid = validateEmail();
+      const isPasswordValid = validatePassword();
+
+      if (!isNameValid || !isEmailValid || !isPasswordValid) return;
+
+      const payload = {
+        nome: fullnameInput.value.trim(),
+        email: emailInput.value.trim().toLowerCase(),
+        senha: passwordInput.value
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Criando conta...';
+
+      try {
+        if (USE_API) {
+          const response = await fetch(`${API_BASE_URL}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const json = await response.json();
+          if (!response.ok || !json.success) {
+            throw new Error(json.message || 'Erro ao criar conta.');
+          }
+          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(json.data.user));
+          if (json.data.token) {
+            localStorage.setItem(STORAGE_KEYS.TOKEN, json.data.token);
+          }
+        } else {
+          const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+          const emailExists = users.some(u => u.email.toLowerCase() === payload.email);
+
+          if (emailExists) {
+            setFieldError(emailInput, 'email-error', 'Este e-mail já está cadastrado.');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Criar Minha Conta';
+            return;
+          }
+
+          const now = new Date().toISOString();
+          const newUser = {
+            id: Date.now(),
+            nome: payload.nome,
+            email: payload.email,
+            senha: payload.senha,
+            role: 'USER',
+            status: 'ACTIVE',
+            criado_em: now
+          };
+
+          users.push(newUser);
+          localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+
+          // Cria carteira inicial do jogador (1.000,00 pts)
+          localStorage.setItem(`@VirtualBet:wallet_${newUser.id}`, JSON.stringify({
+            id: newUser.id,
+            usuario_id: newUser.id,
+            saldo: 1000.00,
+            criado_em: now,
+            atualizado_em: now
+          }));
+
+          localStorage.setItem(`@VirtualBet:transactions_${newUser.id}`, JSON.stringify([
+            {
+              id: 1,
+              carteira_id: newUser.id,
+              aposta_id: null,
+              tipo: 'INITIAL_CREDIT',
+              valor: 1000.00,
+              saldo_anterior: 0.00,
+              saldo_posterior: 1000.00,
+              referencia: 'Bônus inicial de cadastro',
+              criado_em: now
+            }
+          ]));
+
+          localStorage.setItem(`@VirtualBet:bets_${newUser.id}`, JSON.stringify([]));
+
+          // Salva sessão ativa
+          const publicUser = {
+            id: newUser.id,
+            nome: newUser.nome,
+            email: newUser.email,
+            role: newUser.role
+          };
+          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(publicUser));
+          localStorage.setItem(STORAGE_KEYS.TOKEN, `local-session-${newUser.id}`);
+        }
+
+        successAlert.classList.remove('hidden');
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 800);
+      } catch (err) {
+        errorAlert.textContent = err.message || 'Falha ao cadastrar.';
+        errorAlert.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Criar Minha Conta';
+      }
+    });
+  </script>
+
+</body>
+</html>

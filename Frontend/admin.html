@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VirtualBet - Painel Administrativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/api.js"></script>
+  <script>
+    (function () {
+      const rawSession = localStorage.getItem('@VirtualBet:session');
+      const token = localStorage.getItem('@VirtualBet:token');
+      if (!rawSession || !token) {
+        window.location.replace('login2.html');
+        return;
+      }
+      try {
+        const user = JSON.parse(rawSession);
+        if (String(user.role || '').toUpperCase() !== 'ADMIN') {
+          window.location.replace('index.html');
+        }
+      } catch {
+        window.location.replace('login2.html');
+      }
+    })();
+  </script>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen relative overflow-x-hidden font-sans">
+
+  <!-- LUZES DE FUNDO -->
+  <div class="fixed w-[520px] h-[520px] bg-emerald-500/15 rounded-full blur-3xl -bottom-32 -left-32 pointer-events-none"></div>
+  <div class="fixed w-[420px] h-[420px] bg-amber-500/10 rounded-full blur-3xl -top-24 -right-24 pointer-events-none"></div>
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-30 bg-zinc-950/85 backdrop-blur-xl border-b border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="admin.html" class="text-xl sm:text-2xl font-black tracking-tight italic">
+          VIRTUAL<span class="text-emerald-400">BET</span>
+        </a>
+        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/35">
+          Admin
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          id="refresh-all-btn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition cursor-pointer">
+          Atualizar Tudo
+        </button>
+
+        <div class="hidden sm:flex flex-col text-right">
+          <span id="nav-admin-name" class="text-xs font-semibold text-zinc-200">Admin</span>
+          <span id="nav-admin-email" class="text-[10px] text-zinc-500">--</span>
+        </div>
+
+        <button
+          id="logout-btn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 bg-black/60 border border-zinc-800 hover:border-rose-500/50 hover:text-rose-300 transition cursor-pointer">
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!-- FEEDBACK GLOBAL -->
+    <div id="feedback-banner" class="hidden fixed top-20 right-4 z-50 max-w-md p-4 rounded-xl text-xs font-medium border shadow-2xl backdrop-blur-md"></div>
+
+    <!-- DASHBOARD KPIs -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-zinc-800">
+        <p class="text-[11px] uppercase tracking-wider text-zinc-400">Usuários</p>
+        <p id="kpi-users" class="mt-2 text-2xl font-black text-white tabular-nums">--</p>
+      </div>
+      <div class="rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-emerald-500/30">
+        <p class="text-[11px] uppercase tracking-wider text-zinc-400">Eventos Abertos</p>
+        <p id="kpi-open-events" class="mt-2 text-2xl font-black text-emerald-400 tabular-nums">--</p>
+      </div>
+      <div class="rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-amber-500/30">
+        <p class="text-[11px] uppercase tracking-wider text-zinc-400">Apostas Pendentes</p>
+        <p id="kpi-pending-bets" class="mt-2 text-2xl font-black text-amber-300 tabular-nums">--</p>
+      </div>
+      <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-emerald-900/35 via-zinc-900/80 to-black/90 border border-emerald-500/30">
+        <p class="text-[11px] uppercase tracking-wider text-zinc-400">Volume Simulado</p>
+        <p id="kpi-volume" class="mt-2 text-2xl font-black text-emerald-400 tabular-nums">--</p>
+      </div>
+    </section>
+
+    <!-- NAVEGAÇÃO DE ABAS -->
+    <nav class="flex flex-wrap gap-2 border-b border-zinc-800 pb-3">
+      <button data-tab="events" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 cursor-pointer">
+        Eventos, Cotações & Resultados
+      </button>
+      <button data-tab="categories" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent cursor-pointer">
+        Categorias
+      </button>
+      <button data-tab="participants" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent cursor-pointer">
+        Participantes
+      </button>
+      <button data-tab="users" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent cursor-pointer">
+        Usuários
+      </button>
+      <button data-tab="audit" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent cursor-pointer">
+        Apostas, Transações & Logs
+      </button>
+    </nav>
+
+    <!-- ABA 1: EVENTOS, COTAÇÕES & RESULTADOS -->
+    <section id="tab-events" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- CRIAR EVENTO -->
+        <div class="rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-4">
+          <h2 class="text-base font-bold text-white">Novo Evento</h2>
+          <form id="create-event-form" class="space-y-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Categoria</label>
+              <select id="event-category" required class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Título</label>
+              <input id="event-title" type="text" required minlength="3" placeholder="Ex: Flamengo x Palmeiras" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Descrição (opcional)</label>
+              <input id="event-desc" type="text" placeholder="Campeonato Brasileiro" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Data/Hora Início</label>
+                <input id="event-date" type="datetime-local" required class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Status inicial</label>
+                <select id="event-status" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500">
+                  <option value="OPEN">OPEN</option>
+                  <option value="SCHEDULED">SCHEDULED</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Participantes (selecione 1 ou mais)</label>
+              <div id="event-participants-list" class="max-h-36 overflow-y-auto p-2.5 rounded-xl bg-black/50 border border-zinc-800 space-y-1.5 text-xs"></div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition cursor-pointer">
+              Criar Evento
+            </button>
+          </form>
+        </div>
+
+        <!-- LISTA DE EVENTOS -->
+        <div class="lg:col-span-2 rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-white">Eventos Cadastrados</h2>
+            <span id="events-count" class="text-xs text-zinc-400">0 eventos</span>
+          </div>
+          <div id="events-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- PAINEL DE COTAÇÕES E RESULTADO DO EVENTO SELECIONADO -->
+      <div id="event-detail-panel" class="hidden rounded-2xl p-5 bg-zinc-900/85 border border-emerald-500/35 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-emerald-400">Gerenciando Evento #<span id="detail-event-id"></span></p>
+            <h3 id="detail-event-title" class="text-lg font-bold text-white">--</h3>
+          </div>
+          <button id="close-detail-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs bg-black/60 border border-zinc-800 text-zinc-300 hover:text-white cursor-pointer">
+            Fechar Detalhes
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- COTAÇÕES -->
+          <div class="space-y-4">
+            <h4 class="text-sm font-bold text-zinc-200">Cotações (Odds)</h4>
+            <form id="create-odd-form" class="flex flex-wrap gap-2">
+              <input id="odd-desc" type="text" required minlength="2" placeholder="Descrição (ex: Vitória Mandante)" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <input id="odd-value" type="text" required placeholder="2.10" pattern="^\d+(\.\d{1,4})?$" class="w-24 px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs cursor-pointer">
+                Adicionar Odd
+              </button>
+            </form>
+            <div id="odds-list" class="space-y-2"></div>
+          </div>
+
+          <!-- RESULTADO -->
+          <div class="space-y-4">
+            <h4 class="text-sm font-bold text-zinc-200">Registrar Resultado & Apurar Apostas</h4>
+            <div id="existing-result-box" class="hidden p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs space-y-1"></div>
+            <form id="create-result-form" class="space-y-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Cotação Vencedora (opcional se informar placar 1X2)</label>
+                <select id="result-winning-odd" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500">
+                  <option value="">-- Selecionar automaticamente pelo placar --</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1">Gols Mandante</label>
+                  <input id="result-home-goals" type="number" min="0" step="1" placeholder="Ex: 2" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1">Gols Visitante</label>
+                  <input id="result-away-goals" type="number" min="0" step="1" placeholder="Ex: 1" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Descrição do resultado (opcional)</label>
+                <input id="result-desc" type="text" placeholder="Placar final oficial" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs cursor-pointer">
+                Registrar Resultado e Processar Premiações
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: CATEGORIAS -->
+    <section id="tab-categories" class="tab-panel hidden grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-4">
+        <h2 class="text-base font-bold text-white">Nova Categoria</h2>
+        <form id="create-category-form" class="space-y-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Nome</label>
+            <input id="cat-name" type="text" required minlength="2" placeholder="Ex: Futebol" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Descrição (opcional)</label>
+            <input id="cat-desc" type="text" placeholder="Partidas de futebol" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm cursor-pointer">
+            Criar Categoria
+          </button>
+        </form>
+      </div>
+      <div class="lg:col-span-2 rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-3">
+        <h2 class="text-base font-bold text-white">Categorias</h2>
+        <div id="categories-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: PARTICIPANTES -->
+    <section id="tab-participants" class="tab-panel hidden grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-4">
+        <h2 class="text-base font-bold text-white">Novo Participante</h2>
+        <form id="create-participant-form" class="space-y-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Categoria</label>
+            <select id="part-category" required class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Nome (Time / Atleta)</label>
+            <input id="part-name" type="text" required minlength="2" placeholder="Ex: Flamengo" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-zinc-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm cursor-pointer">
+            Criar Participante
+          </button>
+        </form>
+      </div>
+      <div class="lg:col-span-2 rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-3">
+        <h2 class="text-base font-bold text-white">Participantes</h2>
+        <div id="participants-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: USUÁRIOS -->
+    <section id="tab-users" class="tab-panel hidden">
+      <div class="rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-4">
+        <h2 class="text-base font-bold text-white">Usuários da Plataforma</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-zinc-400 border-b border-zinc-800">
+              <tr>
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Nome</th>
+                <th class="py-2 pr-3">E-mail</th>
+                <th class="py-2 pr-3">Role</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Alterar Status</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body" class="divide-y divide-zinc-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 5: APOSTAS, TRANSAÇÕES & LOGS -->
+    <section id="tab-audit" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-3">
+        <h2 class="text-base font-bold text-white">Todas as Apostas</h2>
+        <div id="admin-bets-list" class="overflow-x-auto text-xs"></div>
+      </div>
+      <div class="rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-3">
+        <h2 class="text-base font-bold text-white">Todas as Transações</h2>
+        <div id="admin-transactions-list" class="overflow-x-auto text-xs"></div>
+      </div>
+      <div class="rounded-2xl p-5 bg-zinc-900/75 border border-zinc-800 space-y-3">
+        <h2 class="text-base font-bold text-white">Logs Administrativos</h2>
+        <div id="admin-logs-list" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const state = {
+      categories: [],
+      participants: [],
+      events: [],
+      users: [],
+      selectedEventId: null,
+      odds: [],
+    };
+
+    const sessionUser = JSON.parse(localStorage.getItem('@VirtualBet:session') || '{}');
+    document.getElementById('nav-admin-name').textContent = sessionUser.nome || 'Admin';
+    document.getElementById('nav-admin-email').textContent = sessionUser.email || '--';
+
+    function showFeedback(message, isError = false) {
+      const el = document.getElementById('feedback-banner');
+      el.textContent = message;
+      el.className = isError
+        ? 'fixed top-20 right-4 z-50 max-w-md p-4 rounded-xl text-xs font-medium border shadow-2xl backdrop-blur-md bg-rose-950/90 border-rose-500/50 text-rose-200'
+        : 'fixed top-20 right-4 z-50 max-w-md p-4 rounded-xl text-xs font-medium border shadow-2xl backdrop-blur-md bg-emerald-950/90 border-emerald-500/50 text-emerald-200';
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 6000);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatPts(val) {
+      return `${Number(val || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pts`;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '--';
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('pt-BR');
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent cursor-pointer';
+        });
+        btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 cursor-pointer';
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.add('hidden');
+          panel.classList.remove('grid');
+        });
+        const activePanel = document.getElementById(`tab-${target}`);
+        activePanel.classList.remove('hidden');
+        if (target === 'categories' || target === 'participants') {
+          activePanel.classList.add('grid');
+        }
+      });
+    });
+
+    // Logout
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      try {
+        await window.virtualBetApi.request('/auth/logout', { method: 'POST' });
+      } catch {
+        // Ignora erro de logout na API para garantir limpeza local
+      }
+      localStorage.removeItem('@VirtualBet:session');
+      localStorage.removeItem('@VirtualBet:token');
+      window.location.replace('login2.html');
+    });
+
+    async function loadDashboard() {
+      const d = await window.virtualBetApi.request('/admin/dashboard');
+      document.getElementById('kpi-users').textContent = d.totalUsuarios ?? 0;
+      document.getElementById('kpi-open-events').textContent = d.totalEventosAbertos ?? 0;
+      document.getElementById('kpi-pending-bets').textContent = d.totalApostasPendentes ?? 0;
+      document.getElementById('kpi-volume').textContent = formatPts(d.volumeSimuladoTotal);
+    }
+
+    async function loadCategories() {
+      state.categories = await window.virtualBetApi.request('/categories');
+      const selectOptions = state.categories
+        .filter((c) => c.ativo)
+        .map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`)
+        .join('');
+      document.getElementById('event-category').innerHTML = selectOptions || '<option value="">Nenhuma categoria ativa</option>';
+      document.getElementById('part-category').innerHTML = selectOptions || '<option value="">Nenhuma categoria ativa</option>';
+
+      const container = document.getElementById('categories-list');
+      if (!state.categories.length) {
+        container.innerHTML = '<p class="text-xs text-zinc-500">Nenhuma categoria cadastrada.</p>';
+        return;
+      }
+      container.innerHTML = state.categories.map((c) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-black/50 border border-zinc-800">
+          <div>
+            <span class="text-sm font-semibold text-white">${escapeHtml(c.nome)}</span>
+            <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold ${c.ativo ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'}">${c.ativo ? 'ATIVA' : 'INATIVA'}</span>
+            <p class="text-xs text-zinc-400">${escapeHtml(c.descricao || 'Sem descrição')}</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="toggleCategory(${c.id}, ${!c.ativo})" class="px-3 py-1.5 rounded-lg text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-200 cursor-pointer">
+              ${c.ativo ? 'Inativar' : 'Ativar'}
+            </button>
+            <button onclick="deleteCategory(${c.id})" class="px-3 py-1.5 rounded-lg text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">
+              Excluir
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadParticipants() {
+      state.participants = await window.virtualBetApi.request('/participants');
+      const activeParticipants = state.participants.filter((p) => p.ativo);
+      document.getElementById('event-participants-list').innerHTML = activeParticipants.length
+        ? activeParticipants.map((p) => `
+            <label class="flex items-center gap-2 cursor-pointer text-zinc-200">
+              <input type="checkbox" name="event-participant" value="${p.id}" class="accent-emerald-500" />
+              <span>${escapeHtml(p.nome)} <span class="text-zinc-500">(Cat #${p.categoriaId})</span></span>
+            </label>
+          `).join('')
+        : '<p class="text-zinc-500">Cadastre participantes ativos primeiro.</p>';
+
+      const container = document.getElementById('participants-list');
+      if (!state.participants.length) {
+        container.innerHTML = '<p class="text-xs text-zinc-500">Nenhum participante cadastrado.</p>';
+        return;
+      }
+      container.innerHTML = state.participants.map((p) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-black/50 border border-zinc-800">
+          <div>
+            <span class="text-sm font-semibold text-white">${escapeHtml(p.nome)}</span>
+            <span class="ml-2 text-xs text-zinc-400">Categoria #${p.categoriaId}</span>
+            <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold ${p.ativo ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'}">${p.ativo ? 'ATIVO' : 'INATIVO'}</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="toggleParticipant(${p.id}, ${!p.ativo})" class="px-3 py-1.5 rounded-lg text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-200 cursor-pointer">
+              ${p.ativo ? 'Inativar' : 'Ativar'}
+            </button>
+            <button onclick="deleteParticipant(${p.id})" class="px-3 py-1.5 rounded-lg text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">
+              Excluir
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadEvents() {
+      state.events = await window.virtualBetApi.request('/events');
+      document.getElementById('events-count').textContent = `${state.events.length} evento(s)`;
+      const container = document.getElementById('events-list');
+      if (!state.events.length) {
+        container.innerHTML = '<p class="text-xs text-zinc-500">Nenhum evento cadastrado.</p>';
+        return;
+      }
+
+      const statusOptions = ['SCHEDULED', 'OPEN', 'CLOSED', 'FINISHED', 'CANCELED'];
+      container.innerHTML = state.events.map((ev) => `
+        <div class="p-4 rounded-xl bg-black/50 border border-zinc-800 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p class="text-[11px] text-zinc-400">#${ev.id} · Categoria #${ev.categoriaId} · ${formatDate(ev.dataInicio)}</p>
+              <h3 class="text-sm font-bold text-white">${escapeHtml(ev.titulo)}</h3>
+              <p class="text-xs text-zinc-400">${escapeHtml(ev.descricao || '')}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-zinc-800 text-emerald-300">${ev.status}</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="openEventDetail(${ev.id})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer">
+              Cotações & Resultado
+            </button>
+
+            <select onchange="changeEventStatus(${ev.id}, this.value)" class="px-2.5 py-1.5 rounded-lg text-xs bg-zinc-900 border border-zinc-700 text-zinc-200">
+              ${statusOptions.map((st) => `<option value="${st}" ${st === ev.status ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+
+            ${ev.status !== 'CANCELED' && ev.status !== 'FINISHED' ? `
+              <button onclick="cancelEvent(${ev.id})" class="px-3 py-1.5 rounded-lg text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">
+                Cancelar & Reembolsar
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadUsers() {
+      state.users = await window.virtualBetApi.request('/users');
+      const tbody = document.getElementById('users-table-body');
+      tbody.innerHTML = state.users.map((u) => `
+        <tr>
+          <td class="py-2.5 pr-3 text-zinc-400">#${u.id}</td>
+          <td class="py-2.5 pr-3 font-medium text-white">${escapeHtml(u.nome)}</td>
+          <td class="py-2.5 pr-3 text-zinc-300">${escapeHtml(u.email)}</td>
+          <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.role === 'ADMIN' ? 'bg-amber-500/15 text-amber-300' : 'bg-zinc-800 text-zinc-300'}">${u.role}</span></td>
+          <td class="py-2.5 pr-3 text-zinc-300">${u.status}</td>
+          <td class="py-2.5">
+            <select onchange="changeUserStatus(${u.id}, this.value)" class="px-2 py-1 rounded-lg bg-black/70 border border-zinc-700 text-xs text-white">
+              ${['ACTIVE', 'BLOCKED', 'INACTIVE'].map((st) => `<option value="${st}" ${st === u.status ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadAudit() {
+      const [bets, txs, logs] = await Promise.all([
+        window.virtualBetApi.request('/admin/bets'),
+        window.virtualBetApi.request('/admin/transactions'),
+        window.virtualBetApi.request('/admin/logs'),
+      ]);
+
+      document.getElementById('admin-bets-list').innerHTML = bets.length
+        ? `<table class="w-full text-left"><thead class="text-zinc-400 border-b border-zinc-800"><tr><th class="py-2 pr-3">ID</th><th class="py-2 pr-3">Usuário</th><th class="py-2 pr-3">Cotação</th><th class="py-2 pr-3">Valor</th><th class="py-2 pr-3">Odd</th><th class="py-2 pr-3">Status</th><th class="py-2">Retorno</th></tr></thead><tbody class="divide-y divide-zinc-800/70">${bets.map((b) => `<tr><td class="py-2 pr-3">#${b.id}</td><td class="py-2 pr-3">#${b.usuarioId}</td><td class="py-2 pr-3">#${b.cotacaoId}</td><td class="py-2 pr-3">${formatPts(b.valor)}</td><td class="py-2 pr-3">${b.oddRegistrada}</td><td class="py-2 pr-3">${b.status}</td><td class="py-2">${b.retornoFinal !== null ? formatPts(b.retornoFinal) : formatPts(b.retornoPrevisto) + ' (prev.)'}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="text-zinc-500">Nenhuma aposta registrada.</p>';
+
+      document.getElementById('admin-transactions-list').innerHTML = txs.length
+        ? `<table class="w-full text-left"><thead class="text-zinc-400 border-b border-zinc-800"><tr><th class="py-2 pr-3">ID</th><th class="py-2 pr-3">Carteira</th><th class="py-2 pr-3">Tipo</th><th class="py-2 pr-3">Valor</th><th class="py-2 pr-3">Referência</th><th class="py-2">Data</th></tr></thead><tbody class="divide-y divide-zinc-800/70">${txs.map((t) => `<tr><td class="py-2 pr-3">#${t.id}</td><td class="py-2 pr-3">#${t.carteiraId}</td><td class="py-2 pr-3">${t.tipo}</td><td class="py-2 pr-3">${formatPts(t.valor)}</td><td class="py-2 pr-3">${escapeHtml(t.referencia)}</td><td class="py-2">${formatDate(t.criadoEm)}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="text-zinc-500">Nenhuma transação registrada.</p>';
+
+      document.getElementById('admin-logs-list').innerHTML = logs.length
+        ? logs.map((l) => `
+            <div class="p-3 rounded-xl bg-black/50 border border-zinc-800 flex flex-wrap justify-between gap-2">
+              <div>
+                <span class="font-bold text-emerald-300">${escapeHtml(l.acao)}</span>
+                <span class="text-zinc-400"> · ${escapeHtml(l.entidade)} #${l.entidadeId ?? '--'} · Usuário #${l.usuarioId ?? '--'}</span>
+              </div>
+              <span class="text-zinc-500">${formatDate(l.criadoEm)}</span>
+            </div>
+          `).join('')
+        : '<p class="text-zinc-500">Nenhum log registrado.</p>';
+    }
+
+    async function openEventDetail(eventId) {
+      state.selectedEventId = eventId;
+      const ev = state.events.find((e) => e.id === eventId);
+      document.getElementById('detail-event-id').textContent = eventId;
+      document.getElementById('detail-event-title').textContent = ev ? ev.titulo : `Evento #${eventId}`;
+      const detailPanel = document.getElementById('event-detail-panel');
+      detailPanel.classList.remove('hidden');
+      detailPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      await loadEventOdds(eventId);
+      await loadEventResult(eventId);
+    }
+
+    async function loadEventOdds(eventId) {
+      state.odds = await window.virtualBetApi.request(`/events/${eventId}/odds`);
+      const oddStatuses = ['ACTIVE', 'SUSPENDED', 'CLOSED'];
+
+      document.getElementById('odds-list').innerHTML = state.odds.length
+        ? state.odds.map((o) => `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-black/50 border border-zinc-800">
+              <div>
+                <span class="text-xs font-semibold text-white">${escapeHtml(o.descricao)}</span>
+                <span class="ml-2 text-xs font-black text-emerald-400">@ ${o.odd}</span>
+                <span class="ml-2 text-[10px] text-zinc-500">v${o.versao}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <select onchange="changeOddStatus(${o.id}, this.value)" class="px-2 py-1 rounded-lg text-[11px] bg-zinc-900 border border-zinc-700 text-zinc-200">
+                  ${oddStatuses.map((st) => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+                <button onclick="deleteOdd(${o.id})" class="px-2.5 py-1 rounded-lg text-[11px] bg-rose-500/15 text-rose-300 border border-rose-500/30 cursor-pointer">
+                  Excluir
+                </button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-zinc-500">Nenhuma cotação cadastrada para este evento.</p>';
+
+      document.getElementById('result-winning-odd').innerHTML =
+        '<option value="">-- Selecionar automaticamente pelo placar --</option>' +
+        state.odds.map((o) => `<option value="${o.id}">#${o.id} - ${escapeHtml(o.descricao)} (@ ${o.odd})</option>`).join('');
+    }
+
+    async function loadEventResult(eventId) {
+      const box = document.getElementById('existing-result-box');
+      const form = document.getElementById('create-result-form');
+      try {
+        const res = await window.virtualBetApi.request(`/events/${eventId}/result`);
+        box.innerHTML = `
+          <p class="font-bold text-emerald-300">Resultado já registrado (#${res.id})</p>
+          <p>Cotação vencedora: #${res.cotacaoVencedoraId} | Placar: ${res.golsMandante ?? '-'} x ${res.golsVisitante ?? '-'} (${res.desfecho || 'N/A'})</p>
+          <p class="text-zinc-400">${escapeHtml(res.descricao || '')}</p>
+        `;
+        box.classList.remove('hidden');
+        form.classList.add('hidden');
+      } catch {
+        box.classList.add('hidden');
+        form.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('close-detail-btn').addEventListener('click', () => {
+      state.selectedEventId = null;
+      document.getElementById('event-detail-panel').classList.add('hidden');
+    });
+
+    // Actions
+    async function toggleCategory(id, ativo) {
+      try {
+        await window.virtualBetApi.request(`/categories/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ ativo }),
+        });
+        showFeedback('Categoria atualizada.');
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    }
+
+    async function deleteCategory(id) {
+      try {
+        await window.virtualBetApi.request(`/categories/${id}`, { method: 'DELETE' });
+        showFeedback('Categoria removida/inativada.');
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    }
+
+    async function toggleParticipant(id, ativo) {
+      try {
+        await window.virtualBetApi.request(`/participants/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ ativo }),
+        });
+        showFeedback('Participante atualizado.');
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    }
+
+    async function deleteParticipant(id) {
+      try {
+        await window.virtualBetApi.request(`/participants/${id}`, { method: 'DELETE' });
+        showFeedback('Participante removido/inativado.');
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    }
+
+    async function changeEventStatus(id, status) {
+      try {
+        await window.virtualBetApi.request(`/events/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status }),
+        });
+        showFeedback(`Status do evento #${id} alterado para ${status}.`);
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+        await loadEvents();
+      }
+    }
+
+    async function cancelEvent(id) {
+      try {
+        await window.virtualBetApi.request(`/events/${id}/cancel`, { method: 'POST' });
+        showFeedback(`Evento #${id} cancelado e apostas pendentes reembolsadas.`);
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    }
+
+    async function changeOddStatus(id, status) {
+      try {
+        await window.virtualBetApi.request(`/odds/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status }),
+        });
+        showFeedback(`Cotação #${id} alterada para ${status}.`);
+        if (state.selectedEventId) await loadEventOdds(state.selectedEventId);
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    }
+
+    async function deleteOdd(id) {
+      try {
+        await window.virtualBetApi.request(`/odds/${id}`, { method: 'DELETE' });
+        showFeedback(`Cotação #${id} removida.`);
+        if (state.selectedEventId) await loadEventOdds(state.selectedEventId);
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    }
+
+    async function changeUserStatus(id, status) {
+      try {
+        await window.virtualBetApi.request(`/users/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status }),
+        });
+        showFeedback(`Status do usuário #${id} alterado para ${status}.`);
+        await loadUsers();
+      } catch (err) {
+        showFeedback(err.message, true);
+        await loadUsers();
+      }
+    }
+
+    // Form Submits
+    document.getElementById('create-category-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const nome = document.getElementById('cat-name').value.trim();
+        const descricao = document.getElementById('cat-desc').value.trim();
+        await window.virtualBetApi.request('/categories', {
+          method: 'POST',
+          body: JSON.stringify({ nome, ...(descricao ? { descricao } : {}) }),
+        });
+        e.target.reset();
+        showFeedback('Categoria criada com sucesso.');
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    });
+
+    document.getElementById('create-participant-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const categoriaId = Number(document.getElementById('part-category').value);
+        const nome = document.getElementById('part-name').value.trim();
+        await window.virtualBetApi.request('/participants', {
+          method: 'POST',
+          body: JSON.stringify({ categoriaId, nome }),
+        });
+        e.target.reset();
+        showFeedback('Participante criado com sucesso.');
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    });
+
+    document.getElementById('create-event-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const categoriaId = Number(document.getElementById('event-category').value);
+        const titulo = document.getElementById('event-title').value.trim();
+        const descricao = document.getElementById('event-desc').value.trim();
+        const rawDate = document.getElementById('event-date').value;
+        const status = document.getElementById('event-status').value;
+        const participanteIds = Array.from(document.querySelectorAll('input[name="event-participant"]:checked'))
+          .map((cb) => Number(cb.value));
+
+        if (!participanteIds.length) {
+          showFeedback('Selecione ao menos 1 participante para o evento.', true);
+          return;
+        }
+
+        const dataInicio = new Date(rawDate).toISOString();
+        await window.virtualBetApi.request('/events', {
+          method: 'POST',
+          body: JSON.stringify({
+            categoriaId,
+            titulo,
+            ...(descricao ? { descricao } : {}),
+            dataInicio,
+            participanteIds,
+            status,
+          }),
+        });
+        e.target.reset();
+        showFeedback('Evento criado com sucesso.');
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    });
+
+    document.getElementById('create-odd-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.selectedEventId) return;
+      try {
+        const descricao = document.getElementById('odd-desc').value.trim();
+        const odd = document.getElementById('odd-value').value.trim();
+        await window.virtualBetApi.request(`/events/${state.selectedEventId}/odds`, {
+          method: 'POST',
+          body: JSON.stringify({ descricao, odd }),
+        });
+        e.target.reset();
+        showFeedback('Cotação adicionada.');
+        await loadEventOdds(state.selectedEventId);
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    });
+
+    document.getElementById('create-result-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.selectedEventId) return;
+      try {
+        const winningOdd = document.getElementById('result-winning-odd').value;
+        const homeRaw = document.getElementById('result-home-goals').value;
+        const awayRaw = document.getElementById('result-away-goals').value;
+        const descricao = document.getElementById('result-desc').value.trim();
+
+        const payload = {};
+        if (winningOdd) payload.cotacaoVencedoraId = Number(winningOdd);
+        if (homeRaw !== '' && awayRaw !== '') {
+          payload.golsMandante = Number(homeRaw);
+          payload.golsVisitante = Number(awayRaw);
+        }
+        if (descricao) payload.descricao = descricao;
+
+        await window.virtualBetApi.request(`/events/${state.selectedEventId}/result`, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        showFeedback('Resultado registrado e apostas apuradas com sucesso!');
+        await openEventDetail(state.selectedEventId);
+        await loadAll();
+      } catch (err) {
+        showFeedback(err.message, true);
+      }
+    });
+
+    async function loadAll() {
+      try {
+        await Promise.all([
+          loadDashboard(),
+          loadCategories(),
+          loadParticipants(),
+          loadEvents(),
+          loadUsers(),
+          loadAudit(),
+        ]);
+      } catch (err) {
+        showFeedback(err.message || 'Erro ao carregar dados administrativos.', true);
+      }
+    }
+
+    document.getElementById('refresh-all-btn').addEventListener('click', loadAll);
+    loadAll();
+  </script>
+</body>
+</html>

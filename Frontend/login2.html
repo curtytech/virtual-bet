@@ -140,9 +140,18 @@
       TOKEN: '@VirtualBet:token'
     };
 
-    // Se já estiver logado, redireciona direto para o dashboard
-    if (localStorage.getItem(STORAGE_KEYS.SESSION)) {
-      window.location.href = 'index.html';
+    function getHomeRouteByRole(user) {
+      return String(user?.role || '').toUpperCase() === 'ADMIN' ? 'admin.html' : 'index.html';
+    }
+
+    // Se já estiver logado, redireciona conforme o perfil
+    const existingSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+    if (existingSession) {
+      try {
+        window.location.href = getHomeRouteByRole(JSON.parse(existingSession));
+      } catch {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+      }
     }
 
     const loginForm = document.getElementById('login-form');
@@ -179,7 +188,7 @@
         localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(result.user));
         localStorage.setItem(STORAGE_KEYS.TOKEN, result.token);
 
-        window.location.href = 'index.html';
+        window.location.href = getHomeRouteByRole(result.user);
       } catch (err) {
         showLoginError(err.message || 'Erro ao realizar login.');
         loginSubmitBtn.disabled = false;

@@ -22,7 +22,11 @@ git clone <URL_DO_REPOSITORIO>
 cd virtual-bet/backend
 npm install
 ```
-> **Dica (Windows PowerShell):** se aparecer erro dizendo que `npm.ps1` foi bloqueado pela política de scripts, substitua `npm` por `npm.cmd` em todos os comandos (ex.: `npm.cmd install`, `npm.cmd run dev`).
+> **Windows PowerShell:** se aparecer erro dizendo que `npm.ps1` não pode ser carregado pela política de execução de scripts, use **`npm.cmd`** no lugar de `npm` em todos os comandos:
+> - `npm.cmd install`
+> - `npm.cmd run db:check`
+> - `npm.cmd run dev`
+> - `npm.cmd test`
 
 ### 2. Criar o arquivo `.env`
 O arquivo `.env` **não vai para o GitHub** por segurança (está no `.gitignore`). Crie o seu a partir do modelo:
@@ -59,30 +63,58 @@ SUPABASE_SERVICE_ROLE_KEY=COLE_A_SECRET_KEY_AQUI
 
 ### 4. Testar a conexão com o Supabase
 Dentro de `backend/`:
-```bash
+```powershell
+# PowerShell (Windows)
+npm.cmd run db:check
+
+# Git Bash / Linux / macOS
 npm run db:check
 ```
 Se estiver tudo certo, o terminal exibirá:
 - `Conexão com Supabase via HTTPS (porta 443) estabelecida com sucesso!`
 - A lista das 12 tabelas do banco (`apostas`, `carteiras`, `categorias`, `cotacoes`, `eventos`, `eventos_participantes`, `logs`, `participantes`, `resultados`, `sessoes`, `transacoes`, `usuarios`).
 
-### 5. Subir o servidor
-Abra um terminal na pasta `backend` e execute:
-```bash
+### 5. Subir o Backend e o Frontend (2 terminais)
+
+Para o projeto funcionar completo, mantenha **dois terminais abertos ao mesmo tempo**:
+
+#### Terminal 1 — Backend (`backend/`)
+```powershell
+cd backend
+
+# PowerShell (Windows)
+npm.cmd run dev
+
+# Git Bash / Linux / macOS
 npm run dev
 ```
 Você verá no terminal:
 - **API Base:** `http://localhost:3000/api/v1`
 - **Health Check (status da API + banco):** `http://localhost:3000/api/v1/health`
 - **Swagger UI (testar rotas pelo navegador):** `http://localhost:3000/docs`
-- `Fonte de dados ativa: Supabase (HTTPS)`
+- `Fonte de dados ativa: Supabase (HTTPS)` *(ou `Mocks em memória` caso o `.env` esteja sem chaves)*
 
-### 6. Subir o Frontend
-Em outro terminal, na raiz do repositório, sirva os arquivos estáticos:
-```bash
+> **Importante:** sempre que alterar o arquivo `backend/.env`, pare o backend (`Ctrl + C`) e rode `npm.cmd run dev` novamente.
+
+#### Terminal 2 — Frontend (raiz do repositório `virtual-bet/`)
+
+**Opção A (recomendada — Python, sem alterar o `.env`):**
+```powershell
 python -m http.server 5173 --directory Frontend
 ```
-Abra `http://localhost:5173/login2.html`. O Frontend usa a API em `http://localhost:3000/api/v1`; não abra os arquivos diretamente via `file://`.
+Acesse **`http://localhost:5173/login2.html`** (use exatamente `localhost`, e não `127.0.0.1`, `[::]` ou `file://`, para bater com o CORS configurado em `FRONTEND_URL=http://localhost:5173`).
+
+**Opção B (Live Server do VS Code):**
+Se preferir abrir `Frontend/login2.html` com o **Live Server** (geralmente `http://127.0.0.1:5500` ou `http://localhost:5500`), ajuste a variável `FRONTEND_URL` no `backend/.env` para a URL exata exibida no navegador (sem `/` no final) e reinicie o backend:
+```env
+FRONTEND_URL=http://127.0.0.1:5500
+```
+
+### 6. Acessando como USER e como ADMIN
+- **USER (`index.html` e `carteira.html`):** cadastre-se em `cadastro2.html` (contas novas iniciam como `USER` e recebem saldo virtual inicial) para visualizar eventos `OPEN`, montar bilhetes e apostar.
+- **ADMIN (`admin.html`):** gerencia categorias, participantes, eventos, cotações (odds), resultados e usuários.
+  - **No Supabase:** altere a coluna `role` do usuário desejado para `ADMIN` (em maiúsculo) na tabela `usuarios`.
+  - **Para apurar um resultado:** mude o status do evento de `OPEN` para `CLOSED` antes de registrar o resultado e processar as premiações.
 
 ---
 
@@ -91,9 +123,9 @@ Abra `http://localhost:5173/login2.html`. O Frontend usa a API em `http://localh
 Se algum colega quiser testar o Frontend ou rodar os testes automatizados **sem configurar o Supabase**, basta deixar `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` em branco no `.env` (ou não criar o `.env`): o backend sobe automaticamente com dados mockados em memória.
 
 Para rodar a suíte de testes automatizados (sempre isolada com mocks, não altera o banco real):
-```bash
+```powershell
 cd backend
-npm test
+npm.cmd test   # ou: npm test
 ```
 
 Para detalhes técnicos da API, veja [backend/README.md](backend/README.md) e [backend/docs/INTEGRACAO_BACKEND.md](backend/docs/INTEGRACAO_BACKEND.md).
